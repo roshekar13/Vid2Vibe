@@ -1,0 +1,33 @@
+Vid2Vibe links
+==============
+
+LINKS IN THE GOOGLE FORM RESPONSES
+(The form contains only one link you wrote yourself.)
+
+V2M dataset, YouTube ID lists only:
+https://huggingface.co/datasets/Zeyue7/V2M/viewer
+
+
+NAMED IN THE FORM WITHOUT A LINK
+(Looked up afterwards. These URLs are not in your form.)
+
+V2M dataset, official release with the V2M-bench video and audio files:
+https://huggingface.co/datasets/HKUSTAudio/VidMuse-V2M-Dataset
+
+VidMuse code:
+https://github.com/ZeyueT/VidMuse
+
+VidMuse pretrained weights:
+https://huggingface.co/HKUSTAudio/VidMuse
+
+VidMuse paper (also describes the Caption2Music baseline):
+https://arxiv.org/abs/2406.04321
+
+Video2Music code:
+https://github.com/AMAAI-Lab/Video2Music
+
+
+THE FORM ITSELF
+
+F26 Project Declaration Form:
+https://docs.google.com/forms/d/e/1FAIpQLSewXj9KzpKX6sk2sMOzzdw2rCuEiEXPAGhh16Glh6GcngdlhA/viewform
