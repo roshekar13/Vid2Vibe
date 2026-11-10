@@ -1,0 +1,213 @@
+% Vid2Vibe project proposal, 10-623 (course LaTeX template), single self-contained file.
+% Overleaf: upload this file (and figure1.pdf, for Figure 1), set it as the main document, and compile with pdfLaTeX.
+% The template's style file and the bibliography are embedded below, so no other files are needed.
+% If the project already has 10x23project.sty (e.g. a copy of the course template), that copy is used unchanged.
+% No yellow \confirm{...} highlights remain; the \confirm macro below is kept for any new items to check.
+
+\begin{filecontents*}{10x23project.sty}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{10x23project}[Compact Project Style]
+
+% Packages
+\RequirePackage{natbib}      % For bibliography management
+\RequirePackage{graphicx}    % For including graphics
+\RequirePackage{amsmath}     % For math symbols and equations
+\RequirePackage{geometry}    % To adjust page margins
+\RequirePackage{hyperref}    % For hyperlinks in the document
+\RequirePackage{times}
+\RequirePackage[switch]{lineno}      % For line numbers
+
+% Set the page geometry
+\geometry{a4paper, margin=0.75in}
+
+% ================================
+% Save space
+% ================================
+\RequirePackage{enumitem}
+\setlist{
+  topsep=3pt,    % Reduced space above and below the list
+  itemsep=2pt,   % Reduced space between items
+  parsep=0pt     % Removes extra space for multi-paragraph items
+}
+
+\RequirePackage[compact]{titlesec}
+
+\RequirePackage{titling}
+\setlength{\droptitle}{-3em}
+\end{filecontents*}
+
+\begin{filecontents*}[overwrite]{vid2vibe_references.bib}
+% The 6 references cited in the Vid2Vibe proposal.
+
+@inproceedings{tian2025vidmuse,
+  title     = {{VidMuse}: A Simple Video-to-Music Generation Framework with Long-Short-Term Modeling},
+  author    = {Tian, Z. and others},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2025}
+}
+
+@inproceedings{ji2026diffv2m,
+  title     = {{Diff-V2M}: A Hierarchical Conditional Diffusion Model with Explicit Rhythmic Modeling for Video-to-Music Generation},
+  author    = {Ji, S. and others},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2026}
+}
+
+@article{kang2024video2music,
+  title   = {{Video2Music}: Suitable Music Generation from Videos Using an Affective Multimodal Transformer Model},
+  author  = {Kang, J. and Poria, S. and Herremans, D.},
+  journal = {Expert Systems with Applications},
+  volume  = {249},
+  year    = {2024}
+}
+
+@article{tong2025vem,
+  title   = {Video Echoed in Music: Semantic, Temporal, and Rhythmic Alignment for Video-to-Music Generation},
+  author  = {Tong, X. and others},
+  journal = {arXiv preprint arXiv:2511.09585},
+  year    = {2025}
+}
+
+@article{soucek2020transnet,
+  title   = {{TransNet V2}: An Effective Deep Network Architecture for Fast Shot Transition Detection},
+  author  = {Sou{\v{c}}ek, T. and Loko{\v{c}}, J.},
+  journal = {arXiv preprint arXiv:2008.04838},
+  year    = {2020}
+}
+
+@inproceedings{teed2020raft,
+  title     = {{RAFT}: Recurrent All-Pairs Field Transforms for Optical Flow},
+  author    = {Teed, Z. and Deng, J.},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2020}
+}
+\end{filecontents*}
+
+\documentclass[twocolumn,11pt]{article}
+\usepackage{10x23project}
+\usepackage{amssymb}     % \mathbb
+\usepackage{tabularx}    % full-width tables with wrapping columns
+\usepackage{xcolor}
+\usepackage{soul}        % \hl, used by \confirm below
+
+% Guard: a cached output.aux left by an exam-class document (e.g. a homework) calls \PgInfo,
+% which breaks this compile. This no-op lets it through; the aux is then rewritten cleanly.
+\providecommand{\PgInfo}[2]{}
+
+% Items the team still has to confirm. Delete the \confirm{...} wrappers (or the text) before submitting.
+\newcommand{\confirm}[1]{\hl{#1}}
+
+% Begin Document
+\begin{document}
+
+% Title
+\title{Vid2Vibe: Diffusion-Based Soundtrack Generation from Video}
+\author{Rohan Shekar \& Taha Shakeel \& Ethan White\\
+\texttt{\{rshekar, tshakeel, ethanwhi\}@andrew.cmu.edu}\\
+10-623 Generative AI Course Project}
+\date{November 5, 2026}
+
+\maketitle
+
+\linenumbers
+
+% ------------------------------------------------------------------
+\section{Introduction}
+A good soundtrack suits a video's mood and moves with the picture, yet video-to-music models are judged on distribution and semantic metrics that ignore timing. We ask whether conditioning a latent audio diffusion model on explicit temporal features (scene cuts and motion) synchronizes music to on-screen events better than semantic embeddings alone. We will replicate VidMuse \citep{tian2025vidmuse} on V2M-bench, train three conditioning variants of a diffusion model on V2M-20K, and compare all models on standard metrics plus Sync Gain, a new chance-corrected timing metric (Figure~\ref{fig:overview}). We expect better synchronization with no loss of audio quality.
+
+\begin{figure*}[t]
+    \centering
+    \IfFileExists{figure1.pdf}{\includegraphics[width=\textwidth]{figure1.pdf}}%
+      {\fbox{\parbox[c][1.9in][c]{0.96\textwidth}{\centering Figure 1 placeholder: upload \texttt{figure1.pdf} to the project.}}}
+    \caption{Project overview. Video features (A) become conditioning (B) for a latent diffusion model (C), and one pipeline scores every model (D). Blue marks new components, the dashed path is training-only, and monospace labels name code modules.}
+    \label{fig:overview}
+\end{figure*}
+
+% ------------------------------------------------------------------
+\section{Dataset / Task}
+\paragraph{Task.} This is conditional generation: given a silent video $V$, sample a same-length waveform plausible as music, semantically fitting and aligned with visual events. We learn $p(z \mid c(V))$, with VAE latent $z$ and conditioning $c(V)$ from frames only. Generating audio, not MIDI, lets us score realism and timing directly.
+
+\paragraph{Dataset and access.} V2M \citep{tian2025vidmuse} is the de facto source: VidMuse and Diff-V2M \citep{ji2026diffv2m} both report on its benchmark, so results are comparable. It ships as YouTube IDs: V2M (359,319), V2M-20K (20,000, about 600 hours, top-ranked by ImageBind) and V2M-bench (300 expert-selected pairs, about 9 hours), with no overlap between the benchmark and training lists. We will download V2M-bench from the \href{https://huggingface.co/datasets/HKUSTAudio/VidMuse-V2M-Dataset}{official release} (CC BY-NC 4.0, 10.2\,GB). Training media is not distributed, so we will fetch about 3,000 V2M-20K videos (about 90 hours, like Diff-V2M's training set) with yt-dlp. We will remove speech with Demucs and hold out 200 videos for validation. Its expert-selected pairs of edited video and music suit a timing study.
+
+\paragraph{Metrics.} FAD (VGGish), FD and KL (PANNs) measure realism, Density and Coverage (CLAP) fidelity and diversity, and ImageBind semantic match. None measures timing; removing Diff-V2M's rhythm features raised ImageBind (0.1812 to 0.1893). We add Sync Gain (SG, \texttt{sync\_gain.py}), the share of cuts $C$ within $\tau = 100$\,ms of a music onset in $O$, minus that share after random circular shifts $s$ of the cuts (clip length $L$):
+\begin{equation}
+\begin{split}
+\mathrm{SG}(C,O) &= H(C,O) - \mathbb{E}_s\big[H\big((C+s) \bmod L,\, O\big)\big],\\
+H(C,O) &= \frac{1}{|C|}\sum_{c \in C} \mathbf{1}\Big[\min_{o \in O} |c - o| \le \tau\Big].
+\end{split}
+\label{eq:sg}
+\end{equation}
+The subtraction matters because music onsets are dense, so many cuts land near one by chance; SG keeps only alignment beyond that chance level. E1 checks that SG separates real from shifted pairs before we use it to compare models. We also report beat-level BCS and BHS \citep{tian2025vidmuse}.
+
+\paragraph{Code.} VidMuse \href{https://github.com/ZeyueT/VidMuse}{code} and \href{https://huggingface.co/HKUSTAudio/VidMuse}{weights}; Diff-V2M \href{https://github.com/Tayjsl97/Diff-V2M}{code} and \href{https://huggingface.co/TaylorJi/Diff-V2M}{weights}; \href{https://github.com/Stability-AI/stable-audio-tools}{stable-audio-tools}; \href{https://github.com/AMAAI-Lab/Video2Music}{Video2Music}.
+
+% ------------------------------------------------------------------
+\section{Related Work}
+Prior work steadily increases how precisely the generator sees time. Video2Music \citep{kang2024video2music} is symbolic: a transformer conditioned on semantic, scene, motion and emotion features writes MIDI. It shows that visual dynamics can drive rhythm, but note output scores poorly on audio metrics (FAD 18.7 in \citealp{tian2025vidmuse}). VidMuse \citep{tian2025vidmuse} generates audio directly, extending the autoregressive MusicGen to video with CLIP features at 2\,fps plus 32 frames across the video, yet at 2\,fps a cut is placed only to within half a second.
+
+Closest to ours, Diff-V2M \citep{ji2026diffv2m} moves to latent diffusion, which denoises all latent frames jointly and so suits time-aligned conditioning. It pairs a frozen Stable Audio Open VAE with a from-scratch DiT trained on two smaller datasets and beats VidMuse's V2M-bench FAD (1.76 against 2.59), which motivates our design. But its rhythm features have one value per second, and it reports no synchronization metric. VeM \citep{tong2025vem} conditions at frame level and measures transition-beat overlap, but not on V2M-bench and without chance correction. To our knowledge, no work isolates frame-accurate conditioning on V2M-bench with a chance-corrected metric, the gap we target.
+
+% ------------------------------------------------------------------
+\section{Approach}
+% Table 1 is defined here so it floats to the top of the page that holds Section 5.
+\begin{table*}[t]
+    \centering
+    \footnotesize
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \textbf{Experiment} & \textbf{Contrast} & \textbf{Hypothesis and justification} \\
+        \hline
+        E1 Validation & Ground truth vs.\ shifted pairs & SG above zero, since editors often cut video to music; gates RQ1 and RQ2. \\
+        E2 Replication & Official VidMuse vs.\ published & FAD near 2.46 to 2.59 and ImageBind near 0.196 to 0.202. \\
+        E3 Audit (RQ1) & VidMuse, Caption2Music, Diff-V2M & Caption2Music near zero, since captions carry little timing. Others higher, but at or below ground truth. \\
+        E4 Ablation (RQ2) & D-Global, D-Seq, D-Temporal & SG: D-Temporal $>$ D-Seq $>$ D-Global, as only D-Temporal sees frame timing. FAD similar (same generator). \\
+        E5 Comparison (RQ3) & Best variant vs.\ VidMuse & Ours beats VidMuse on SG. FAD is close, given \citet{ji2026diffv2m}, unless our smaller DiT falls short. \\
+        E6 Scaling (RQ4) & Best variant on 1,000 to 3,000 videos & FAD keeps improving while SG saturates earlier, since mapping a cut to a hit is simpler than modeling music. \\
+        \hline
+    \end{tabularx}
+    \caption{Planned experiments on V2M-bench.}
+    \label{tab:experiments}
+\end{table*}
+
+\paragraph{Baselines.} Our baseline is VidMuse, an autoregressive MusicGen-based model and the reference on our benchmark. It contrasts with our method: tokens predicted in sequence against latents denoised jointly. We will score its official checkpoint on V2M-bench with Diff-V2M's metric scripts and replicate FAD (2.459 in \citealt{tian2025vidmuse}; 2.588 in \citealt{ji2026diffv2m}) and ImageBind (0.202, 0.196); the papers disagree on other metrics (Density 1.250, 0.218). Caption2Music (SpaceTimeGPT captions fed to MusicGen; FAD 2.485), reimplemented from \citet{tian2025vidmuse}, is a low-timing control. We also score the Diff-V2M checkpoint (FAD 1.761) on SG, and add Video2Music if time allows.
+
+\paragraph{Main method.} We train a latent diffusion model using core course methods: a VAE latent space, a DiT denoiser and classifier-free guidance. A frozen Stable Audio Open VAE encodes each 30-second crop into a latent $z_0$ of 645 frames and 64 channels (about 21.5 per second). A DiT $v_\theta$, built on Diff-V2M's stable-audio-tools fork, is trained from scratch with the v-objective; $\tilde{c}$ drops conditioning with probability 0.1:
+\begin{equation}
+\begin{split}
+\mathcal{L}(\theta) &= \mathbb{E}\Big[\big\lVert v_\theta(z_t, t, \tilde{c}) - (\alpha_t \varepsilon - \sigma_t z_0)\big\rVert^2\Big],\\
+z_t &= \alpha_t z_0 + \sigma_t \varepsilon.
+\end{split}
+\label{eq:loss}
+\end{equation}
+We start with 12 layers, 768 dimensions and 12 heads (Diff-V2M uses 24, 1536 and 24) and adopt its other settings: AdamW (learning rate $10^{-4}$, betas 0.9 and 0.999, weight decay $10^{-3}$) and 250-step DDIM at guidance scale 3.0. Three variants share data, seeds and training budget, differing only in $c(V)$:
+\begin{itemize}
+    \item D-Global: one mean-pooled CLIP token from 32 frames across the video, with no time information.
+    \item D-Seq: 60 CLIP tokens (2\,fps) with position embeddings, read by cross-attention.
+    \item D-Temporal: D-Seq plus a two-channel track, one value per latent frame: TransNet V2 \citep{soucek2020transnet} Gaussian cut pulses ($\sigma = 50$\,ms) and log mean RAFT \citep{teed2020raft} flow speed (8\,fps, normalized per video). A 1D convolution and zero-initialized linear layer (\texttt{temporal\_branch.py}) add it to DiT inputs, so it starts as D-Seq.
+\end{itemize}
+
+\paragraph{Motivation.} Cross-attention must learn where in time to look, whereas addition gives each latent frame its own timing signal at 46\,ms resolution, against 500\,ms for 2\,fps tokens and 1\,s for Diff-V2M's rhythm features.
+
+\paragraph{Key contribution.} A novel application with a small extension: frame-accurate conditioning for latent audio diffusion on general video, tested by a controlled ablation with a new metric. It is not a from-scratch reimplementation: we build on VidMuse and Diff-V2M code and add the data pipeline, temporal branch and SG.
+
+% ------------------------------------------------------------------
+\section{Expected Outcomes}
+\paragraph{Research questions.} We test whether timing can be taught, not just whether scores move. \textbf{RQ1:} Do existing models synchronize music to visual events beyond chance? \textbf{RQ2:} Does frame-accurate conditioning raise synchronization without hurting audio quality? \textbf{RQ3:} How does our small diffusion model compare with VidMuse? \textbf{RQ4 (stretch):} How does performance scale with paired data? Table~\ref{tab:experiments} lists the experiments.
+
+\paragraph{Evaluation.} A difference is real when its paired bootstrap 95\% interval across the 300 videos excludes zero. One pipeline scores all models on fixed 30-second windows (E2 also runs at full length to match \citealt{tian2025vidmuse}). We also listen to samples, since a model could raise SG by placing a hit on every cut.
+
+\paragraph{Contingencies.} If E1 shows no reliable synchronization, we drop RQ1--RQ2 and lead with E6. If E4 shows no effect, we retrain D-Temporal on best-aligned videos to test whether conditioning or data is the limit.
+
+% ------------------------------------------------------------------
+\section{Plan, Human Work, \& AI Use}
+\paragraph{Responsibilities.} Rohan leads modeling and training, Taha the data pipeline and video features, and Ethan baselines and evaluation. As a further split, Rohan and Taha will write the code for the temporal branch and Ethan and Taha will code the SG. In total, we estimate about 130 GPU-hours (at least 20 GB of GPU memory). By the midway report (Nov 20) we plan to have E1 to E3 complete, the temporal branch passing a shift test, and first D-Global samples.
+
+\paragraph{Expected human work.} We make every research decision: the research questions, the experiment design, and the go/no-go calls after E1 and E4. The two components the project's validity rests on stay human: we finalize, hand-write and validate the SG metric (\texttt{sync\_gain.py}) and the temporal conditioning branch (\texttt{temporal\_branch.py}). We also run all listening checks, interpret E1 and E4 ourselves, and own every claim in our reports.
+
+\paragraph{Expected AI use.} We use Claude (Anthropic). It helped draft this proposal from our project form answers and checked dataset, code and paper details; we reviewed and edited the result and take responsibility for it. During the project we expect to use it for coding and debugging data-pipeline, evaluation and plotting scripts, literature search, experiment planning and prose editing, but not for choosing hypotheses, judging audio or interpreting results. We verify AI-assisted output with unit tests on synthetic signals of known alignment, review of all AI-written code by a second team member, checking every cited number against its source paper, and reproducing VidMuse's published scores in E2.
+
+% References
+\bibliographystyle{plainnat}
+\bibliography{vid2vibe_references}
+
+\end{document}
