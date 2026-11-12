@@ -21,6 +21,12 @@ The workflow has four distinct outputs:
 4. Per-example metrics, aggregate statistics, audio samples, and an auditable
    comparison report.
 
+All work occurs from this single Git repository, but large data, checkpoints, and
+generated media live outside it. The training workflow refers to the model packages
+under `src/`, the isolated baseline clone under `VidMuse/`, and test/evaluation
+specifications under `src/tests/`. It must not create a second project repository or
+commit downloaded media.
+
 ## 2. Evaluation and data policy
 
 ### 2.1 Fixed held-out evaluation set
