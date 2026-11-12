@@ -2,9 +2,8 @@
 
 ## 1. Purpose and scope
 
-This document covers model building, from project scaffolding through functional
-architecture integration and validation. It does not train a model, download the
-V2M corpus, run the VidMuse replication experiment, or compute final benchmark
+This document covers construction and validation of the Vid2Vibe architecture. It
+does not download data, train a model, run inference, or compute benchmark
 metrics. Training and evaluation belong in
 [`MODEL_TRAINING.md`](./MODEL_TRAINING.md).
 
@@ -13,15 +12,14 @@ The project task is:
 > Given a silent video, generate a same-length music waveform that is semantically
 > appropriate and temporally aligned with visual events.
 
-The research study compares:
+The model family contains:
 
-- **VidMuse:** the external autoregressive MusicGen baseline and replication target.
 - **D-Global:** latent diffusion with one pooled CLIP token.
 - **D-Seq:** latent diffusion with 60 ordered CLIP tokens at 2 FPS.
 - **D-Temporal:** D-Seq plus explicit scene-cut and motion conditioning.
 
-The work is divided into scaffolding, external-backend integration, and
-architecture validation so the phases remain auditable.
+The work consists of defining the shared architecture, connecting its diffusion
+backend, and validating the model interfaces.
 
 ## 2. One-repository layout
 
@@ -33,7 +31,6 @@ Vid2Vibe/
 ├── README.md
 ├── MODEL_BUILDING.md
 ├── MODEL_TRAINING.md
-├── VidMuse/                    # later: vendored baseline source snapshot
 ├── src/
 │   ├── vid2vibe/
 │   │   ├── common/
@@ -43,16 +40,16 @@ Vid2Vibe/
 │   └── tests/
 │       ├── architecture/
 │       ├── conditioning/
-│       └── evaluation/
+│       └── integration/
 ├── grading/
 ├── outline/
 ├── proposal_docs/
 └── data/                       # documentation/placeholders only; never media
 ```
 
-Do not create nested Git repositories for the variants or for VidMuse. Do not put
-model code in the repository root, in `data/`, or in the documentation files.
-Training data, checkpoints, and generated media remain outside Git.
+Do not create nested Git repositories for the variants. Do not put model code in
+the repository root, in `data/`, or in the documentation files. Training data,
+checkpoints, and generated media remain outside Git.
 
 ## 3. Architecture deliverables
 
@@ -99,8 +96,7 @@ conventions. The directory boundaries are fixed.
 
 ## 4. Architecture contracts
 
-Define typed interfaces and configuration schemas before connecting heavyweight
-implementations.
+Define typed interfaces and configuration schemas before connecting the backend.
 
 ### 4.1 Shared model contract
 
@@ -124,7 +120,7 @@ The proposal’s planned audio latent is approximately:
 - 30-second crop.
 - 645 latent frames.
 - 64 latent channels.
-- Frozen Stable Audio Open VAE in the backend integration stage of this document.
+- Frozen Stable Audio Open VAE.
 
 Do not implement a fake VAE or fake denoiser, and do not claim that a placeholder
 forward pass generates valid audio.
@@ -169,28 +165,24 @@ The two channels are:
    video/crop.
 
 The target temporal rate is approximately 21.53 Hz, matching the audio latent
-timeline. The scaffolding must define the shapes and metadata required for this
-track but must not run TransNet V2 or RAFT.
+timeline. Define the shapes and metadata required for this track, but do not run TransNet V2
+or RAFT.
 
 ## 5. Configuration defaults
 
-Record the proposal’s shared defaults in configuration, without launching training:
+Record the proposal’s architecture and sampling defaults in configuration:
 
 - DiT: 12 layers, 768 dimensions, 12 heads.
 - v-objective.
 - Classifier-free conditioning dropout: 0.1.
-- AdamW learning rate: `1e-4`.
-- AdamW betas: `(0.9, 0.999)`.
-- AdamW weight decay: `1e-3`.
 - DDIM sampling: 250 steps.
 - Guidance scale: 3.0.
 
-These settings are shared experimental defaults. The scaffolding must not tune them.
+These settings are shared defaults. Do not tune them during model building.
 
 ## 6. Architecture tests
 
-Create lightweight tests using synthetic tensors and metadata before backend
-integration:
+Create lightweight tests using synthetic tensors and metadata:
 
 1. Configuration loads for all three variants.
 2. D-Global accepts 32 frame features and produces one token.
@@ -204,40 +196,21 @@ integration:
 
 These tests verify interfaces, not model quality or audio generation.
 
-## 7. External source and backend integration
+## 7. Backend integration
 
-### 7.1 Vendor VidMuse
-
-VidMuse is the primary external baseline and replication target. Vendor it into the
-single repository without leaving a nested Git repository:
-
-```bash
-git clone https://github.com/ZeyueT/VidMuse /tmp/VidMuse-upstream
-mkdir -p VidMuse
-git -C /tmp/VidMuse-upstream rev-parse HEAD > VidMuse/UPSTREAM_COMMIT.txt
-git -C /tmp/VidMuse-upstream archive HEAD | tar -x -C VidMuse
-rm -rf /tmp/VidMuse-upstream
-```
-
-Keep its source isolated, do not edit it for Vid2Vibe, and record its license,
-environment, checkpoint requirements, inference entrypoint, and upstream commit.
-
-### 7.2 Inspect the diffusion foundation
-
-Inspect Diff-V2M and stable-audio-tools as the implementation foundation for
-`src/vid2vibe/common/`. Record exact commits, licenses, dependency requirements,
-the Stable Audio Open VAE loader, DiT class, latent shape, v-objective, sampler,
-and conditioning interfaces.
+Use stable-audio-tools, and Diff-V2M where appropriate, as references for
+`src/vid2vibe/common/`. Record the selected commit, license, dependency
+requirements, Stable Audio Open VAE loader, DiT class, latent shape, v-objective,
+sampler, and conditioning interfaces.
 
 If Diff-V2M cannot legally be copied, use it as a reference or external dependency
 and implement a clean wrapper under `src/vid2vibe/common/`. Do not silently
-redistribute unlicensed source. Use separate environments for VidMuse and Vid2Vibe
-if their dependencies conflict.
+redistribute unlicensed source.
 
 ### 7.3 Functional backend smoke tests
 
-After scaffolding, integrate the real Stable Audio Open VAE and DiT. This is still
-architecture work, not training:
+Integrate the real Stable Audio Open VAE and DiT. This is still architecture work,
+not training:
 
 1. Import the VAE and DiT.
 2. Encode/decode one permitted audio sample.
@@ -246,9 +219,9 @@ architecture work, not training:
 5. Run one sampler/decoder smoke test if a checkpoint and suitable GPU are
    available.
 
-Do not download the V2M corpus or create training checkpoints in this phase. If
-the backend, checkpoint, GPU, or license is unavailable, record the blocker rather
-than substituting a fake model.
+Do not download project training data or create training checkpoints in this
+phase. If the backend, checkpoint, GPU, or license is unavailable, record the
+blocker rather than substituting a fake model.
 
 ### 7.4 Shared Vid2Vibe backend
 
@@ -315,7 +288,7 @@ These tests establish implementation readiness, not training quality.
 
 Do **not** do any of the following while executing this document:
 
-- Download V2M metadata or media.
+- Download project training metadata or media.
 - Run TransNet V2, RAFT, CLIP extraction, Demucs, or VAE encoding.
 - Implement a training loop.
 - Run inference.
@@ -328,12 +301,13 @@ Data preparation and model training belong to [`MODEL_TRAINING.md`](./MODEL_TRAI
 
 Model building is complete when:
 
-- All project-owned files created by this phase are under `src/`.
+- All project-owned model and test files created by this phase are under `src/`.
 - The three variant contracts and configurations exist.
 - The shared interfaces document the proposal’s latent and conditioning shapes.
-- Synthetic scaffolding tests pass.
+- Architecture tests pass.
 - `src/` contains no downloaded data or checkpoints.
 - The functional VAE/DiT backend is connected or a documented blocker is recorded.
 - No model has been trained and no final benchmark result is claimed.
 
-Then continue with [`MODEL_TRAINING.md`](./MODEL_TRAINING.md).
+Then continue with [`MODEL_TRAINING.md`](./MODEL_TRAINING.md) for data preparation,
+training, inference, and evaluation.
