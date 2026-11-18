@@ -1,0 +1,9 @@
+# Official VidMuse inference environment (Linux x86_64, CUDA 11.8, Python 3.9), per the VidMuse README
+# (Python 3.9, PyTorch 2.1.0). The vendored ../../../VidMuse source is used via PYTHONPATH; its bundled
+# audiocraft fork (1.2.0a1) shadows the PyPI audiocraft==1.2.0 pulled in for dependencies.
+--extra-index-url https://download.pytorch.org/whl/cu118
+torch==2.1.0
+torchaudio==2.1.0
+torchvision==0.16.0
+xformers==0.0.22.post7
+-r ../../../VidMuse/requirements.txt

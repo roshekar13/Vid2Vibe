@@ -1,0 +1,37 @@
+# Vid2Vibe dataset locations, split policy, and crop policy (MODEL_TRAINING.md §2-3, §15).
+# Relative paths resolve under the data root: $VID2VIBE_DATA_ROOT, else ~/vid2vibe_data.
+# Media, features, latents, manifests and checkpoints all live there, never in Git.
+schema_version: 1
+
+sources:
+  v2m_ids: v2m_metadata/V2M.txt
+  v2m_20k_ids: v2m_metadata/V2M-20k.txt
+  bench_ids: v2m_metadata/V2M-bench.txt
+  bench_video_dir: v2m_bench/video          # {id}.mp4, silent
+  bench_audio_dir: v2m_bench/audio          # {id}.wav, 44.1 kHz stereo reference music
+  train_candidate_ids: v2m_train/manifests/train_candidate_ids.txt
+  val_candidate_ids:                        # preference order: originals, then replacements
+    - v2m_train/manifests/validation_ids.txt
+    - v2m_train/manifests/validation_replacement_ids.txt
+  train_video_dirs: [v2m_train/raw/train]   # {id}.mp4 with an audio track (not downloaded yet)
+  val_video_dirs: [v2m_train/raw/validation]
+
+derived:
+  train_root: v2m_train                     # audio/, stems/, features/, latents/ under this root
+  bench_root: v2m_bench
+  manifests_dir: v2m_train/manifests/vid2vibe   # splits.json, train/val/bench JSONL manifests
+  runs_dir: runs                            # training runs, checkpoints, logs
+  outputs_dir: outputs                      # generated audio and metric files
+
+split:
+  validation_size: 200
+  max_train_videos: 2800                    # cap after filtering; 0 = use every usable video
+  seed: 623
+  min_duration_s: 30.0
+  require_audio_stream: true                # train/val sources must contain the target music
+
+crops:
+  crop_seconds: 30.0
+  train_policy: evenly_spaced               # center crop when crops_per_video = 1
+  crops_per_video: 1
+  bench_policy: start                       # fixed window [0, 30) s; freeze before evaluation

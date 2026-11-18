@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vid2vibe"
+version = "0.1.0"
+description = "Vid2Vibe latent-diffusion video-to-music architectures (model-building phase)."
+# stable-audio-tools at the pinned commit declares requires-python >=3.10,<3.11.
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "stable-audio-tools @ git+https://github.com/Stability-AI/stable-audio-tools@3241adba4fc2a85cf5b29d9eb68d42f40a28e820",
+    "torch==2.7.1",
+    # stable_audio_tools.models.dit imports pytorch_lightning through its LoRA module.
+    "pytorch_lightning==2.5.5",
+    # PyWavelets==1.4.1 (pinned upstream) is compiled against the NumPy 1.x ABI.
+    "numpy==1.26.4",
+    # The scipy 1.15.3 macOS arm64 wheel fails to load on macOS 27 (see MODEL_BUILD_REPORT.md).
+    "scipy==1.14.1",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.3.5"]
+# Training-stage tools (MODEL_TRAINING.md). Heavy model weights are fetched by these
+# libraries into the user cache on first use, never into the repository.
+data = [
+    "transnetv2-pytorch==1.0.5",   # scene cuts (MIT, bundled weights)
+    "demucs==4.1.0",               # speech removal (MIT; htdemucs weights from the HF hub)
+    "pyloudnorm==0.2.0",           # BS.1770 loudness normalization of training targets
+    "soundfile",
+]
+eval = [
+    "librosa==0.11.0",             # onsets for Sync Gain
+    "frechet-audio-distance==0.3.4",  # VGGish FAD, as in the Diff-V2M metric scripts
+    "soundfile",
+]
+
+[tool.setuptools.packages.find]
+include = ["vid2vibe*"]
+
+[tool.setuptools.package-data]
+vid2vibe = ["*/config.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "requires_vae_checkpoint: needs the gated Stable Audio Open VAE checkpoint on disk",
+    "backend_smoke: opt-in functional backend smoke test (set VID2VIBE_RUN_BACKEND_SMOKE=1)",
+    "mps: needs an Apple MPS device",
+]
+filterwarnings = [
+    # Upstream stable-audio-tools emits these on import when flash-attn is absent (CUDA-only).
+    "ignore::UserWarning:stable_audio_tools.*",
+    "ignore::FutureWarning",
+    "ignore::DeprecationWarning",
+]

@@ -1,0 +1,78 @@
+# D-Seq: 60 ordered CLIP tokens (2 FPS x 30 s) with sinusoidal positions,
+# read by DiT cross-attention.
+schema_version: 1
+variant: d_seq
+
+# ---------------------------------------------------------------------------
+# Shared backend: must be byte-for-byte identical in d_global, d_seq, d_temporal.
+# Values are the proposal defaults; do not tune them during model building.
+# ---------------------------------------------------------------------------
+paths:
+  data_root_env: VID2VIBE_DATA_ROOT     # overrides default_data_root when set
+  default_data_root: ~/vid2vibe_data    # outside Git and outside iCloud
+  vae_checkpoint_dir: checkpoints/pretrained/stable-audio-open-1.0
+  features_dir: features
+  latents_dir: latents
+  manifests_dir: manifests
+  checkpoints_dir: checkpoints
+  outputs_dir: outputs
+
+audio_latent:
+  sample_rate: 44100
+  audio_channels: 2
+  crop_seconds: 30.0
+  downsampling_ratio: 2048     # Oobleck strides 2*4*4*8*8; 21.533203125 latent frames/s
+  latent_channels: 64
+  latent_frames: 645           # floor encoding of 30 s; covers 1,320,960 samples (29.954 s)
+
+vae:                           # frozen Stable Audio Open VAE (never trained)
+  backend: stable-audio-tools
+  pretrained_repo: stabilityai/stable-audio-open-1.0   # gated, Stability AI Community License
+  config_filename: vae_model_config.json
+  checkpoint_filename: vae_model.ckpt
+  frozen: true
+  architecture:
+    encoder_type: oobleck
+    channels: 128
+    c_mults: [1, 2, 4, 8, 16]
+    strides: [2, 4, 4, 8, 8]
+    encoder_latent_dim: 128    # mean and scale before the VAE bottleneck
+    latent_dim: 64
+    use_snake: true
+    bottleneck: vae
+
+dit:                           # stable_audio_tools.models.dit.DiffusionTransformer
+  backend: stable-audio-tools
+  transformer_type: continuous_transformer
+  depth: 12
+  embed_dim: 768
+  num_heads: 12
+  io_channels: 64
+  cond_token_dim: 768
+  project_cond_tokens: false
+  patch_size: 1
+  global_cond_type: prepend    # timestep embedding prepended as a token
+  timestep_features_type: learned
+
+diffusion:
+  objective: v                 # z_t = a z_0 + s eps ; target = a eps - s z_0
+  schedule: cosine             # a = cos(pi t / 2), s = sin(pi t / 2)
+  cfg_dropout_prob: 0.1
+  null_conditioning: zeros
+
+sampling:
+  sampler: ddim
+  steps: 250
+  eta: 0.0
+  guidance_scale: 3.0
+
+# ---------------------------------------------------------------------------
+# Variant conditioning
+# ---------------------------------------------------------------------------
+conditioning:
+  clip_feature_dim: 512
+  num_tokens: 60               # explicitly 2 FPS * 30 s, not one token per second
+  fps: 2.0
+  crop_seconds: 30.0
+  frame_convention: center     # token i at crop-relative (i + 0.5) / 2 seconds
+  positional_encoding: sinusoidal

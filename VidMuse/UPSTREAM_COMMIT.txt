@@ -1,0 +1,20 @@
+VidMuse source snapshot (vendored, non-commercial course use)
+
+Upstream URL : https://github.com/ZeyueT/VidMuse
+Commit       : 1e9296e78a85c4a3f291be37a2d6de42c1d26222
+Commit date  : 2025-06-08
+Commit msg   : Update README.md
+Snapshot made: 2026-11-17 from a clean clone (git status empty), without .git/
+License      : CC BY-NC 4.0 (see LICENSE in this directory). Attribution: Zeyue Tian et al.,
+               "VidMuse: A Simple Video-to-Music Generation Framework with Long-Short-Term
+               Modeling", CVPR 2025. Built on Meta's AudioCraft (per-file Meta copyright headers kept).
+Changes      : No source file was modified. The upstream example media files below were
+               EXCLUDED to keep media out of the Vid2Vibe Git repository; they remain in the
+               external clone at ~/vid2vibe_data/third_party/VidMuse (same commit):
+                 dataset/example/infer/sample.mp4
+                 dataset/example/infer/sample_long_video.mp4
+                 dataset/example/train/audio/sample.wav
+                 dataset/example/train/video/sample.mp4
+Weights      : NOT included. Official checkpoint: https://huggingface.co/HKUSTAudio/VidMuse
+               (state_dict.bin 7.87 GB, compression_state_dict.bin; model card CC-BY-4.0, public).
+               Store under ~/vid2vibe_data/checkpoints/vidmuse/, never inside this repository.

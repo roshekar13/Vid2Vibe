@@ -1,0 +1,61 @@
+# Shared training configuration for D-Global, D-Seq, and D-Temporal (MODEL_TRAINING.md §6).
+# One file for all three variants keeps the comparison controlled: same data, crops,
+# optimizer, schedule, effective batch, budget, EMA, validation, and checkpoint rule.
+# Freeze this file (and record its hash) before the first real run.
+schema_version: 1
+seed: 42
+
+data:
+  train_manifest: v2m_train/manifests/vid2vibe/train.jsonl   # relative to the data root
+  val_manifest: v2m_train/manifests/vid2vibe/val.jsonl
+
+optimizer:                  # Diff-V2M / stable-audio-tools settings from the proposal
+  type: adamw
+  lr: 1.0e-4
+  betas: [0.9, 0.999]
+  weight_decay: 1.0e-3
+  eps: 1.0e-8
+
+scheduler:                  # stable-audio-tools InverseLR as configured by Diff-V2M
+  type: inverse_lr
+  inv_gamma: 1000000.0
+  power: 0.5
+  warmup: 0.99              # lr multiplier 1 - 0.99^(step+1): ~63% at step 100, ~99% at step 460
+
+batch:
+  micro_batch_size: 8
+  grad_accum_steps: 4       # effective batch = 8 x 4 x 1 GPU = 32 crops per optimizer step
+  num_workers: 4
+
+budget:
+  max_steps: 40000          # PLACEHOLDER: set from the measured steps/s and GPU-hour budget, then freeze
+
+precision: bf16             # bf16 autocast on CUDA; CPU and MPS fall back to fp32
+grad_clip_norm: 1.0         # deviation from Diff-V2M (0 = off), chosen for stability; review
+timestep_sampler: uniform   # t ~ U(0, 1), the stable-audio-tools v-objective default
+device: auto
+
+ema:
+  enabled: true
+  beta: 0.9999              # max decay, as in stable-audio-tools
+  power: 0.75               # warmup: decay = min(beta, 1 - (1 + n)^-power)
+  update_after_step: 0
+
+validation:
+  every_steps: 1000
+  max_batches: 0            # 0 = whole validation manifest
+  seed: 1234                # fixed (t, noise) per validation crop
+  batch_size: 8
+
+checkpoint:
+  every_steps: 1000
+  keep_last: 3
+  select_metric: val/loss_ema   # best.pt = lowest EMA validation v-loss (validation only, never V2M-bench)
+
+logging:
+  every_steps: 50
+
+init:
+  policy: scratch           # all variants from scratch with the same seed (identical shared init)
+  checkpoint: ""            # for policy from_checkpoint (e.g. D-Temporal from a D-Seq run)
+  weights: ema

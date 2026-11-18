@@ -1,0 +1,22 @@
+# Vid2Vibe training + data preparation + evaluation on Linux x86_64 with CUDA 12.6 (Python 3.10).
+# Resolved into requirements-train.lock.txt with:
+#   uv pip compile requirements-train.in -o requirements-train.lock.txt --python-version 3.10 \
+#     --python-platform x86_64-manylinux_2_28 --index-strategy unsafe-best-match
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.7.1
+torchaudio==2.7.1
+torchvision==0.22.1
+stable-audio-tools @ git+https://github.com/Stability-AI/stable-audio-tools@3241adba4fc2a85cf5b29d9eb68d42f40a28e820
+pytorch_lightning==2.5.5
+numpy==1.26.4
+scipy==1.14.1
+pyyaml>=6
+pytest==8.3.5
+soundfile
+librosa==0.11.0
+transnetv2-pytorch==1.0.5
+demucs==4.1.0
+pyloudnorm==0.2.0
+frechet-audio-distance==0.3.4
+# ImageBind (CC-BY-NC 4.0 code and weights) for the semantic metric, pinned to a commit
+imagebind @ git+https://github.com/facebookresearch/ImageBind@53680b02d7e37b19b124fa37bae4b6c98c38f5be
