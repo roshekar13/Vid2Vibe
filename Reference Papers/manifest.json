@@ -1,0 +1,214 @@
+{
+  "VIDEO-TO-MUSIC GENERATION": [
+    {
+      "num": 1,
+      "title": "VidMuse",
+      "file": "01_VidMuse_CVPR2025.pdf",
+      "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Tian_VidMuse_A_Simple_Video-to-Music_Generation_Framework_with_Long-Short-Term_Modeling_CVPR_2025_paper.pdf",
+      "user_link": "https://openaccess.thecvf.com/content/CVPR2025/papers/Tian_VidMuse_A_Simple_Video-to-Music_Generation_Framework_with_Long-Short-Term_Modeling_CVPR_2025_paper.pdf"
+    },
+    {
+      "num": 2,
+      "title": "Diff-V2M",
+      "file": "02_Diff-V2M.pdf",
+      "url": "https://arxiv.org/pdf/2511.09090.pdf",
+      "user_link": "https://arxiv.org/abs/2511.09090"
+    },
+    {
+      "num": 3,
+      "title": "Video2Music",
+      "file": "03_Video2Music_ESWA2024.pdf",
+      "url": "https://arxiv.org/pdf/2311.00968.pdf",
+      "user_link": "https://doi.org/10.1016/j.eswa.2024.123640"
+    },
+    {
+      "num": 4,
+      "title": "VeM",
+      "file": "04_VeM_Video_Echoed_in_Music.pdf",
+      "url": "https://arxiv.org/pdf/2511.09585.pdf",
+      "user_link": "https://doi.org/10.1609/aaai.v40i31.39799"
+    },
+    {
+      "num": 5,
+      "title": "CMT",
+      "file": "05_CMT_Controllable_Music_Transformer.pdf",
+      "url": "https://arxiv.org/pdf/2111.08380.pdf",
+      "user_link": "https://doi.org/10.1145/3474085.3475195"
+    },
+    {
+      "num": 6,
+      "title": "Diff-BGM",
+      "file": "06_Diff-BGM_CVPR2024.pdf",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Li_Diff-BGM_A_Diffusion_Model_for_Video_Background_Music_Generation_CVPR_2024_paper.pdf",
+      "user_link": "https://doi.org/10.1109/CVPR52733.2024.02582"
+    },
+    {
+      "num": 7,
+      "title": "V2Meow",
+      "file": "07_V2Meow_AAAI2024.pdf",
+      "url": "https://arxiv.org/pdf/2305.06594.pdf",
+      "user_link": "https://doi.org/10.1609/aaai.v38i5.28299"
+    },
+    {
+      "num": 8,
+      "title": "LORIS",
+      "file": "08_LORIS_ICML2023.pdf",
+      "url": "https://proceedings.mlr.press/v202/yu23e/yu23e.pdf",
+      "user_link": "https://proceedings.mlr.press/v202/yu23e.html"
+    },
+    {
+      "num": 9,
+      "title": "MuVi",
+      "file": "09_MuVi.pdf",
+      "url": "https://arxiv.org/pdf/2410.12957.pdf",
+      "user_link": "https://arxiv.org/abs/2410.12957"
+    },
+    {
+      "num": 10,
+      "title": "VidMusician",
+      "file": "10_VidMusician.pdf",
+      "url": "https://arxiv.org/pdf/2412.06296.pdf",
+      "user_link": "https://arxiv.org/abs/2412.06296"
+    },
+    {
+      "num": 11,
+      "title": "DyViM",
+      "file": "11_DyViM.pdf",
+      "url": "https://arxiv.org/pdf/2504.07594.pdf",
+      "user_link": "https://arxiv.org/abs/2504.07594"
+    },
+    {
+      "num": 12,
+      "title": "BS-BGM",
+      "file": "12_BS-BGM_IEEE_Access2025.pdf",
+      "url": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=10945856",
+      "alt_urls": [
+        "https://ieeexplore.ieee.org/stamp/getStamp.jsp?tp=&arnumber=10945856"
+      ],
+      "user_link": "https://doi.org/10.1109/ACCESS.2025.3555297",
+      "note": "IEEE Access open article; download may require a browser session if automated fetch fails."
+    }
+  ],
+  "FOUNDATIONS, PREPROCESSING, AND EVALUATION": [
+    {
+      "num": 13,
+      "title": "Demucs HTDemucs",
+      "file": "13_Demucs_HTDemucs_ICASSP2023.pdf",
+      "url": "https://arxiv.org/pdf/2211.08553.pdf",
+      "user_link": "https://doi.org/10.1109/ICASSP49357.2023.10096956",
+      "note": "ICASSP 2023 paper; arXiv preprint is the open PDF used here."
+    },
+    {
+      "num": 14,
+      "title": "CLIP",
+      "file": "14_CLIP_ICML2021.pdf",
+      "url": "https://proceedings.mlr.press/v139/radford21a/radford21a.pdf",
+      "user_link": "https://proceedings.mlr.press/v139/radford21a.html"
+    },
+    {
+      "num": 15,
+      "title": "TransNet V2",
+      "file": "15_TransNetV2.pdf",
+      "url": "https://arxiv.org/pdf/2008.04838.pdf",
+      "user_link": "https://doi.org/10.1145/3664647.3685517",
+      "note": "Primary technical report (arXiv); ACM MM 2024 is a short-architecture paper at the same DOI line in the project bibliography."
+    },
+    {
+      "num": 16,
+      "title": "RAFT",
+      "file": "16_RAFT_ECCV2020.pdf",
+      "url": "https://arxiv.org/pdf/2003.12039.pdf",
+      "user_link": "https://doi.org/10.1007/978-3-030-58536-5_24"
+    },
+    {
+      "num": 17,
+      "title": "LDM",
+      "file": "17_LDM_CVPR2022.pdf",
+      "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/Rombach_High-Resolution_Image_Synthesis_With_Latent_Diffusion_Models_CVPR_2022_paper.pdf",
+      "user_link": "https://doi.org/10.1109/CVPR52688.2022.01042"
+    },
+    {
+      "num": 18,
+      "title": "DiT",
+      "file": "18_DiT_ICCV2023.pdf",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Peebles_Scalable_Diffusion_Models_with_Transformers_ICCV_2023_paper.pdf",
+      "user_link": "https://openaccess.thecvf.com/content/ICCV2023/html/Peebles_Scalable_Diffusion_Models_with_Transformers_ICCV_2023_paper.html"
+    },
+    {
+      "num": 19,
+      "title": "DDIM",
+      "file": "19_DDIM.pdf",
+      "url": "https://arxiv.org/pdf/2010.02502.pdf",
+      "user_link": "https://arxiv.org/abs/2010.02502"
+    },
+    {
+      "num": 20,
+      "title": "Classifier-Free Guidance",
+      "file": "20_Classifier-Free_Guidance.pdf",
+      "url": "https://arxiv.org/pdf/2207.12598.pdf",
+      "user_link": "https://arxiv.org/abs/2207.12598"
+    },
+    {
+      "num": 21,
+      "title": "Progressive Distillation",
+      "file": "21_Progressive_Distillation.pdf",
+      "url": "https://arxiv.org/pdf/2202.00512.pdf",
+      "user_link": "https://arxiv.org/abs/2202.00512"
+    },
+    {
+      "num": 22,
+      "title": "Stable Audio Open",
+      "file": "22_Stable_Audio_Open.pdf",
+      "url": "https://arxiv.org/pdf/2407.14358.pdf",
+      "user_link": "https://doi.org/10.1109/ICASSP49660.2025.10888461"
+    },
+    {
+      "num": 23,
+      "title": "MusicGen",
+      "file": "23_MusicGen_NeurIPS2023.pdf",
+      "url": "https://arxiv.org/pdf/2306.05284.pdf",
+      "alt_urls": [
+        "https://papers.nips.cc/paper_files/paper/2023/file/94b472a1842cd7c56dcb125fb2765fbd-Paper-Conference.pdf"
+      ],
+      "user_link": "https://doi.org/10.52202/075280-2066"
+    },
+    {
+      "num": 24,
+      "title": "FAD",
+      "file": "24_Frechet_Audio_Distance_Interspeech2019.pdf",
+      "url": "https://www.isca-archive.org/interspeech_2019/kilgour19_interspeech.pdf",
+      "user_link": "https://doi.org/10.21437/Interspeech.2019-2219"
+    },
+    {
+      "num": 25,
+      "title": "VGGish",
+      "file": "25_VGGish_ICASSP2017.pdf",
+      "url": "https://arxiv.org/pdf/1609.09430.pdf",
+      "user_link": "https://doi.org/10.1109/ICASSP.2017.7952132"
+    },
+    {
+      "num": 26,
+      "title": "ImageBind",
+      "file": "26_ImageBind_CVPR2023.pdf",
+      "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Girdhar_ImageBind_One_Embedding_Space_To_Bind_Them_All_CVPR_2023_paper.pdf",
+      "user_link": "https://doi.org/10.1109/CVPR52729.2023.01457"
+    },
+    {
+      "num": 27,
+      "title": "librosa",
+      "file": "27_librosa_SciPy2015.pdf",
+      "url": "https://brianmcfee.net/papers/scipy2015_librosa.pdf",
+      "alt_urls": [
+        "https://conference.scipy.org.s3-website-us-east-1.amazonaws.com/proceedings/scipy2015/pdfs/brian_mcfee.pdf"
+      ],
+      "user_link": "https://doi.org/10.25080/Majora-7b98e3ed-003"
+    },
+    {
+      "num": 28,
+      "title": "Density and Coverage",
+      "file": "28_Reliable_Fidelity_and_Diversity_Metrics_ICML2020.pdf",
+      "url": "https://proceedings.mlr.press/v119/naeem20a/naeem20a.pdf",
+      "user_link": "https://proceedings.mlr.press/v119/naeem20a.html"
+    }
+  ]
+}

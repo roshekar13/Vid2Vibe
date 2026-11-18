@@ -1,0 +1,170 @@
+[
+  {
+    "num": 1,
+    "file": "VIDEO-TO-MUSIC GENERATION/01_VidMuse_CVPR2025.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 2,
+    "file": "VIDEO-TO-MUSIC GENERATION/02_Diff-V2M.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 3,
+    "file": "VIDEO-TO-MUSIC GENERATION/03_Video2Music_ESWA2024.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 4,
+    "file": "VIDEO-TO-MUSIC GENERATION/04_VeM_Video_Echoed_in_Music.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 5,
+    "file": "VIDEO-TO-MUSIC GENERATION/05_CMT_Controllable_Music_Transformer.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 6,
+    "file": "VIDEO-TO-MUSIC GENERATION/06_Diff-BGM_CVPR2024.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 7,
+    "file": "VIDEO-TO-MUSIC GENERATION/07_V2Meow_AAAI2024.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 8,
+    "file": "VIDEO-TO-MUSIC GENERATION/08_LORIS_ICML2023.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 9,
+    "file": "VIDEO-TO-MUSIC GENERATION/09_MuVi.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 10,
+    "file": "VIDEO-TO-MUSIC GENERATION/10_VidMusician.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 11,
+    "file": "VIDEO-TO-MUSIC GENERATION/11_DyViM.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 12,
+    "file": "VIDEO-TO-MUSIC GENERATION/12_BS-BGM_IEEE_Access2025.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 13,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/13_Demucs_HTDemucs_ICASSP2023.pdf",
+    "status": "ok",
+    "source": "https://arxiv.org/pdf/2211.08553.pdf"
+  },
+  {
+    "num": 14,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/14_CLIP_ICML2021.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 15,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/15_TransNetV2.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 16,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/16_RAFT_ECCV2020.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 17,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/17_LDM_CVPR2022.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 18,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/18_DiT_ICCV2023.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 19,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/19_DDIM.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 20,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/20_Classifier-Free_Guidance.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 21,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/21_Progressive_Distillation.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 22,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/22_Stable_Audio_Open.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 23,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/23_MusicGen_NeurIPS2023.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 24,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/24_Frechet_Audio_Distance_Interspeech2019.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 25,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/25_VGGish_ICASSP2017.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 26,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/26_ImageBind_CVPR2023.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 27,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/27_librosa_SciPy2015.pdf",
+    "status": "skipped",
+    "source": "existing"
+  },
+  {
+    "num": 28,
+    "file": "FOUNDATIONS, PREPROCESSING, AND EVALUATION/28_Reliable_Fidelity_and_Diversity_Metrics_ICML2020.pdf",
+    "status": "skipped",
+    "source": "existing"
+  }
+]
