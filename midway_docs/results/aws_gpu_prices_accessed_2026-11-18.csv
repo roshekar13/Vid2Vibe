@@ -1,0 +1,55 @@
+"# Source: https://getdeploying.com/aws, fetched 2026-11-18 03:09 UTC (2026-11-17 22:09 ET). Rows as listed on the page."
+gpus,instance,gpu_memory,vcpus,ram,billing,usd_per_gpu_hour,usd_per_hour
+8x B300,p6-b300.48xlarge,2.3TB,192,4.1TB,Reserved (36mo),$7.69,$61.52
+8x B300,p6-b300.48xlarge,2.3TB,192,4.1TB,Reserved (36mo),$13.07,$104.59
+8x B300,p6-b300.48xlarge,2.3TB,192,4.1TB,Reserved (12mo),$14.02,$112.15
+8x B300,p6-b300.48xlarge,2.3TB,192,4.1TB,Reserved,$16.15,$129.17
+8x B300,p6-b300.48xlarge,2.3TB,192,4.1TB,On-Demand,$17.80,$142.42
+1x H100,p5.4xlarge,80GB,16,256GB,On-Demand,$6.88,$6.88
+8x H100,p5.48xlarge,640GB,192,2.0TB,Reserved (36mo),$2.97,$23.78
+8x B200,p6-b200.48xlarge,1.4TB,192,2.0TB,Reserved (36mo),$6.15,$49.22
+8x B200,p6-b200.48xlarge,1.4TB,192,2.0TB,Reserved (36mo),$10.46,$83.67
+8x B200,p6-b200.48xlarge,1.4TB,192,2.0TB,Reserved (12mo),$11.22,$89.72
+8x B200,p6-b200.48xlarge,1.4TB,192,2.0TB,Reserved,$14.21,$113.67
+8x B200,p6-b200.48xlarge,1.4TB,192,2.0TB,On-Demand,$14.24,$113.93
+1x RTX PRO 6000,g7e.2xlarge,96GB,8,64GB,Reserved (36mo),$1.45,$1.45
+1x RTX PRO 6000,g7e.2xlarge,96GB,8,64GB,On-Demand,$3.36,$3.36
+8x H200,p5en.48xlarge,1.1TB,192,2.0TB,Reserved (36mo),$3.42,$27.34
+8x H200,p5en.48xlarge,1.1TB,192,2.0TB,On-Demand,$7.91,$63.30
+8x A100,p4d.24xlarge,320GB,96,1.2TB,Reserved (36mo),$1.17,$9.37
+8x A100,p4d.24xlarge,320GB,96,1.2TB,On-Demand,$2.74,$21.96
+72x GB300,u-p6e-gb300x72,20.7TB,--,--,Reserved,Custom,Custom
+36x GB200,u-p6e-gb200x36,6.7TB,1296,8.6TB,Reserved,$10.58,$380.95
+72x GB200,u-p6e-gb200x72,13.4TB,2592,17.3TB,Reserved,$10.58,$761.90
+1x L40S,g6e.xlarge,48GB,4,32GB,Reserved (36mo),$0.80,$0.80
+1x L40S,g6e.xlarge,48GB,4,32GB,On-Demand,$1.86,$1.86
+1x V100,p3.2xlarge,16GB,8,61GB,On-Demand,$3.06,$3.06
+8x V100,p3dn.24xlarge,256GB,96,768GB,Reserved (36mo),$1.30,$10.42
+4x V100,p3.8xlarge,64GB,32,244GB,On-Demand,$3.06,$12.24
+8x V100,p3dn.24xlarge,256GB,96,768GB,Reserved (36mo),$2.06,$16.51
+8x V100,p3dn.24xlarge,256GB,96,768GB,Reserved (12mo),$2.40,$19.21
+8x V100,p3dn.24xlarge,256GB,96,768GB,Reserved (12mo),$2.76,$22.09
+8x V100,p3.16xlarge,128GB,64,488GB,On-Demand,$3.06,$24.48
+8x V100,p3dn.24xlarge,256GB,96,768GB,On-Demand,$3.90,$31.21
+1x L4,g6.xlarge,24GB,4,16GB,Reserved (36mo),$0.37,$0.37
+1x L4,g6.xlarge,24GB,4,16GB,On-Demand,$0.80,$0.80
+1x T4,g4dn.xlarge,16GB,4,16GB,Reserved (36mo),$0.23,$0.23
+1x T4,g4dn.xlarge,16GB,4,16GB,On-Demand,$0.53,$0.53
+1x RTX PRO 4500,g7.2xlarge,32GB,8,32GB,Reserved (36mo),$1.09,$1.09
+1x RTX PRO 4500,g7.2xlarge,32GB,8,32GB,On-Demand,$2.52,$2.52
+1x A10G,g5.xlarge,24GB,4,16GB,Reserved (36mo),$0.43,$0.43
+1x A10G,g5.xlarge,24GB,4,16GB,On-Demand,$1.01,$1.01
+1x T4G,g5g.xlarge,16GB,4,8GB,Reserved (36mo),$0.18,$0.18
+1x T4G,g5g.xlarge,16GB,4,8GB,On-Demand,$0.42,$0.42
+1x Radeon Pro V520,g4ad.xlarge,8GB,4,16GB,On-Demand,$0.38,$0.38
+1x Radeon Pro V520,g4ad.2xlarge,8GB,8,32GB,On-Demand,$0.54,$0.54
+1x Radeon Pro V520,g4ad.4xlarge,8GB,16,64GB,On-Demand,$0.87,$0.87
+2x Radeon Pro V520,g4ad.8xlarge,16GB,32,128GB,On-Demand,$0.87,$1.73
+4x Radeon Pro V520,g4ad.16xlarge,32GB,64,256GB,On-Demand,$0.87,$3.47
+1x K80,p2.xlarge,12GB,4,61GB,On-Demand,$0.90,$0.90
+8x K80,p2.8xlarge,96GB,32,488GB,On-Demand,$0.90,$7.20
+16x K80,p2.16xlarge,192GB,64,732GB,On-Demand,$0.90,$14.40
+1x M60,g3s.xlarge,8GB,4,30GB,On-Demand,$0.75,$0.75
+1x M60,g3.4xlarge,8GB,16,122GB,On-Demand,$1.14,$1.14
+2x M60,g3.8xlarge,16GB,32,244GB,On-Demand,$1.14,$2.28
+4x M60,g3.16xlarge,32GB,64,488GB,On-Demand,$1.14,$4.56

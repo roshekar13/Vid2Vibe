@@ -1,0 +1,18 @@
+# LaTeX build files (midway.pdf itself is committed)
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.synctex.gz
+# written by midway.tex's filecontents block on every build
+10x23project.sty
+# preview render of the E1 figure (the PDF is the figure)
+figures/*.png
+# never commit media, features or checkpoints
+*.wav
+*.mp4
+*.npz
+*.pt

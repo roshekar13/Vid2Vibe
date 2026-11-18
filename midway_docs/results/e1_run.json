@@ -1,0 +1,116 @@
+{
+ "created_utc": "2026-11-18T03:57:42+00:00",
+ "n_records": 300,
+ "n_failed": 0,
+ "n_qualified": 271,
+ "min_cuts": 5,
+ "tau_s": 0.1,
+ "n_shifts": 1000,
+ "seed": 0,
+ "window_s": 29.95374149659864,
+ "shift_control_seed": 1,
+ "mismatch_seed": 2,
+ "cuts_per_window": {
+  "n": 300,
+  "mean": 14.446666666666667,
+  "median": 14.0,
+  "std": 7.712680491031941,
+  "min": 0.0,
+  "max": 42.0
+ },
+ "windows_with_zero_cuts": 2,
+ "gt_null_mean": {
+  "n": 271,
+  "mean": 0.4923943831187042,
+  "median": 0.5005,
+  "std": 0.20521268331815046,
+  "min": 0.021,
+  "max": 0.9506521739130435
+ },
+ "onsets_per_s": {
+  "n": 271,
+  "mean": 2.847810616096713,
+  "median": 2.804324127906977,
+  "std": 1.3565496788633102,
+  "min": 0.10015443313953488,
+  "max": 7.812045784883721
+ },
+ "onset_protocol": {
+  "detector": "librosa==0.11.0 onset.onset_detect",
+  "sample_rate": 22050,
+  "hop_length": 512,
+  "backtrack": false,
+  "units": "time"
+ },
+ "summary": [
+  {
+   "condition": "ground_truth",
+   "n_windows": 271,
+   "sync_gain_mean": 0.05720307522648025,
+   "sync_gain_median": 0.06505555555555553,
+   "sync_gain_std": 0.15672849384297385,
+   "frac_positive": 0.6494464944649446,
+   "raw_hit_mean": 0.5495974583451845
+  },
+  {
+   "condition": "shifted_control",
+   "n_windows": 271,
+   "sync_gain_mean": -0.0002494539008428873,
+   "sync_gain_median": -0.006999999999999951,
+   "sync_gain_std": 0.12469893646573763,
+   "frac_positive": 0.4797047970479705,
+   "raw_hit_mean": 0.49554173645436184
+  },
+  {
+   "condition": "mismatched_control",
+   "n_windows": 271,
+   "sync_gain_mean": 0.0076779858507097344,
+   "sync_gain_median": 0.0030000000000000027,
+   "sync_gain_std": 0.1310201849250964,
+   "frac_positive": 0.5018450184501845,
+   "raw_hit_mean": 0.5015746788901699
+  }
+ ],
+ "bootstrap": [
+  {
+   "contrast": "ground_truth_minus_shifted",
+   "n": 271,
+   "mean_diff": 0.05745252912732315,
+   "ci_low": 0.03343331340798639,
+   "ci_high": 0.08103838131361621,
+   "ci": 0.95,
+   "n_boot": 10000,
+   "excludes_zero": true
+  },
+  {
+   "contrast": "ground_truth_minus_mismatched",
+   "n": 271,
+   "mean_diff": 0.04952508937577052,
+   "ci_low": 0.024715589677808604,
+   "ci_high": 0.07423680653263794,
+   "ci": 0.95,
+   "n_boot": 10000,
+   "excludes_zero": true
+  }
+ ],
+ "crosscheck_cli": {
+  "n_compared": 271,
+  "max_abs_diff": 0.0,
+  "cli_qualified": 271
+ },
+ "runtime_s": {
+  "onsets": 37.5,
+  "total": 45.9
+ },
+ "versions": {
+  "numpy": "1.26.4",
+  "librosa": "0.11.0",
+  "soxr": "1.1.0",
+  "torch": "2.7.1",
+  "transnetv2-pytorch": "1.0.5"
+ },
+ "python": "3.10.22",
+ "platform": "macOS-27.0.1-arm64-arm-64bit",
+ "machine": "arm64",
+ "failed_ids": []
+}
