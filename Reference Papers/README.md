@@ -11,13 +11,7 @@ Curated bibliography for Vid2Vibe (28 papers), grouped by research goal. PDFs we
 
 Files are numbered `NN_ShortName.pdf` to match the project reference list below.
 
-## Refresh downloads
-
-```bash
-python3 "Reference Papers/download_papers.py"
-```
-
-`manifest.json` lists canonical download URLs. `download_status.json` records the last run. BS-BGM (IEEE) may block unattended `curl`; use the IEEE Xplore PDF button if paper 12 is missing.
+The included `manifest.json` records the papers and their source links.
 
 ## Video-to-music generation
 

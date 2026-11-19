@@ -9,3 +9,4 @@ media or produces a reportable number:
   click tracks, VGGish plumbing (if cached), and the ImageBind install gate.
 - `test_evaluate_cli.py`: end-to-end scoring and comparison on a generated mini-benchmark
   with known cut times.
+- `test_transition_beat.py`: transition–beat matching and beat detection on synthetic audio.

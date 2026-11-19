@@ -13,7 +13,7 @@ sources:
   val_candidate_ids:                        # preference order: originals, then replacements
     - v2m_train/manifests/validation_ids.txt
     - v2m_train/manifests/validation_replacement_ids.txt
-  train_video_dirs: [v2m_train/raw/train]   # {id}.mp4 with an audio track (not downloaded yet)
+  train_video_dirs: [v2m_train/raw/train]   # {id}.mp4 with an audio track
   val_video_dirs: [v2m_train/raw/validation]
 
 derived:

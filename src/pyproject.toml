@@ -15,7 +15,7 @@ dependencies = [
     "pytorch_lightning==2.5.5",
     # PyWavelets==1.4.1 (pinned upstream) is compiled against the NumPy 1.x ABI.
     "numpy==1.26.4",
-    # The scipy 1.15.3 macOS arm64 wheel fails to load on macOS 27 (see MODEL_BUILD_REPORT.md).
+    # The scipy 1.15.3 macOS arm64 wheel fails to load on macOS 27 (see ../MODEL_STATUS.md).
     "scipy==1.14.1",
     "pyyaml>=6",
 ]
