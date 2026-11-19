@@ -81,8 +81,8 @@
 
 % ------------------------------------------------------------------
 \section{Introduction}
-A soundtrack should fit what a video shows and when it changes, yet video-to-music (V2M) models are scored on audio realism (FAD) and semantic match (ImageBind), neither of which sees timing. We ask: \emph{does explicit frame-aligned scene-cut and motion conditioning improve a latent video-to-music diffusion model's synchronization with visual events, without sacrificing audio quality or semantic relevance?} Three variants of one latent diffusion model, sharing a frozen Stable Audio Open VAE and a 144M-parameter DiT, differ only in conditioning (Figure~\ref{fig:overview}): \textbf{D-Global} (one pooled CLIP token), \textbf{D-Seq} (60 ordered CLIP tokens at 2\,FPS) and \textbf{D-Temporal} (D-Seq plus a cut and motion track at the audio-latent rate, $\approx$21.53\,Hz). We expect $\SG(\text{D-Temporal}) > \SG(\text{D-Seq}) > \SG(\text{D-Global})$ with FAD and ImageBind within a preset margin, where SG (Sync Gain) is our chance-corrected cut/onset metric. The baseline is a checkpoint replication of VidMuse \citep{tian2025vidmuse}. Our contributions: the controlled ablation, latent-rate timing conditioning and a ground-truth-checked metric (\S3).
-\textbf{Status.} 292 tests pass (3 skipped: gated VAE, no CUDA). E1 checks Sync Gain on V2M-bench ground truth: on the \EoneQualified{} of \EoneRecords{} windows with $\ge$5 cuts, real pairs score \EoneGTMean, above shifted ($\EoneShMean$) and mismatched ($\EoneMmMean$) controls with 95\% intervals that exclude zero, a real but weak signal. \textbf{No model has been trained and the VidMuse replication has not run}: we have no GPU yet (\S\ref{sec:compute}). Liaison Meeting~1 feedback: \TODO{none recorded; add any and how we addressed it}.
+Video-to-music (V2M) evaluations emphasize audio realism (FAD) and semantic match (ImageBind), not timing. We ask: \emph{does explicit frame-aligned scene-cut and motion conditioning improve a latent video-to-music diffusion model's synchronization with visual events, without sacrificing audio quality or semantic relevance?} Three variants of one latent diffusion model, sharing a frozen Stable Audio Open VAE and a 144M-parameter DiT, differ only in conditioning (Figure~\ref{fig:overview}): \textbf{D-Global} (one pooled CLIP token), \textbf{D-Seq} (60 ordered CLIP tokens at 2\,FPS) and \textbf{D-Temporal} (D-Seq plus a cut and motion track at the audio-latent rate, $\approx$21.53\,Hz). We expect $\SG(\text{D-Temporal}) > \SG(\text{D-Seq}) > \SG(\text{D-Global})$ with FAD and ImageBind within a preset margin, where SG (Sync Gain) is our chance-corrected cut/onset metric. The baseline is a checkpoint replication of VidMuse \citep{tian2025vidmuse}. Our contributions are the controlled ablation, latent-rate conditioning and a ground-truth-checked metric.
+\textbf{Status.} An earlier run passed 292 tests (3 skipped: gated VAE, no CUDA). E1 checks our metric on downloaded V2M-bench video and its original music, not model output: on the \EoneQualified{} of \EoneRecords{} windows with $\ge$5 cuts, real pairs score \EoneGTMean, above shifted ($\EoneShMean$) and mismatched ($\EoneMmMean$) controls with 95\% intervals that exclude zero, a real but weak signal. \textbf{No model has been trained and the VidMuse replication has not run}: we have no GPU yet (\S\ref{sec:compute}). GPU setup awaits weights, preprocessing and a smoke test. Mentor feedback urged informed sound choices, ambition and studying VidMuse; an iterative literature review led us to a VeM-inspired timing metric.
 
 \begin{figure*}[t]
   \centering
@@ -96,7 +96,7 @@ A soundtrack should fit what a video shows and when it changes, yet video-to-mus
 \label{sec:data}
 \paragraph{Task.} Given a silent video crop $V$ ($L=30$\,s), generate a 44.1\,kHz stereo waveform $\hat{x}\in\mathbb{R}^{2\times N}$ that is plausible music, fits $V$ semantically and aligns with its visual events. We learn $p_\theta(z\mid c(V))$ over latents $z=\mathcal{E}(x)\in\mathbb{R}^{64\times645}$ of a frozen VAE and decode $\hat{x}=\mathcal{D}(\hat z)$; $c(V)$ uses frames only. As $30\cdot44{,}100$ is not a multiple of the VAE's $2048\times$ downsampling, 645 frames cover $N=1{,}320{,}960$ samples (29.954\,s), the window every system is scored on (\code{common/contracts.py}).
 
-\paragraph{Data.} V2M \citep{tian2025vidmuse} is the de facto source: VidMuse and Diff-V2M \citep{ji2026diffv2m} report on its benchmark (Table~\ref{tab:data}), a direct download (CC BY-NC 4.0). Training media exists only as YouTube IDs, fetched with rate-limited \code{yt-dlp} \TODO{record course-staff approval}. Splits (\code{data/splits.py}) drop every V2M-bench ID (none occurs in V2M-20K or our 3,560 candidates: 3,300 train, 260 validation), keep sources $\ge30$\,s with audio, fix 200 validation videos and cap training at 2,800; they are frozen by hash once training media exists. So far: 300/300 benchmark pairs (9.01\,h), 200 usable validation videos, \textbf{0 training videos}.
+\paragraph{Data.} V2M \citep{tian2025vidmuse} is the de facto source: VidMuse and Diff-V2M \citep{ji2026diffv2m} report on its benchmark (Table~\ref{tab:data}), a direct download (CC BY-NC 4.0). The team confirms the approved V2M dataset covers the training subset, fetched using \code{yt-dlp}. Splits (\code{data/splits.py}) drop every V2M-bench ID (none occurs in V2M-20K or our 3,560 candidates: 3,300 train, 260 validation), keep sources $\ge30$\,s with audio, fix 200 validation videos and cap training at 2,800; they are frozen by hash once training media exists. Targets: 200 validation videos, 2,800 training videos, and 300 benchmark videos with 300 reference-audio files. Benchmark pairs and validation media are present; the final usable training count is unverified. Training awaits GPU access; E1 used the benchmark on CPU.
 
 \begin{table}[t]
   \centering\footnotesize
@@ -124,15 +124,15 @@ H &= \tfrac{1}{|C|}\textstyle\sum_{c\in C}\mathbf{1}\big[\min_{o\in O}|c-o|\le\t
 \end{split}
 \label{eq:sg}
 \end{equation}
-with $\tau=100$\,ms (symmetric), $S=1000$ shifts $u_s\sim\mathcal{U}(2, L-2)$\,s (seed 0), scoring only windows with $|C|\ge5$. The shifted null removes hits that dense onsets give by chance. FD/KL, Density/Coverage \citep{naeem2020density} and beat metrics are secondary (not yet implemented).
+with $\tau=100$\,ms (symmetric), $S=1000$ shifts $u_s\sim\mathcal{U}(2, L-2)$\,s (seed 0), scoring only windows with $|C|\ge5$. The shifted null removes hits that dense onsets give by chance. VeM-inspired transition--beat IoU \citep{tong2026vem} matches TransNet cuts to librosa beats one-to-one within 0.5\,s. Our implementation is unverified against VeM and lacks chance correction. FD/KL, Density/Coverage \citep{naeem2020density} and BCS/BHS remain unimplemented.
 
 % ------------------------------------------------------------------
 \section{Related Work}
 \paragraph{From symbolic to audio V2M.} Early systems write symbolic music with hand-wired timing: CMT \citep{di2021cmt} maps video timing, motion speed and saliency to beat and note density, Video2Music \citep{kang2024video2music} conditions an affective transformer on semantic, scene-offset, motion and emotion features, and Diff-BGM \citep{li2024diffbgm} lets dynamic video features control rhythm in symbolic diffusion. Rendered MIDI scores poorly on audio metrics (FAD 18.7 for Video2Music; \citealp{tian2025vidmuse}). Audio models followed: V2Meow \citep{su2024v2meow} uses generic visual features without explicit rhythm, and VidMuse \citep{tian2025vidmuse} extends MusicGen \citep{copet2023musicgen} with 2\,FPS short-term and 32-frame long-term visual tokens and releases V2M; at 2\,FPS a cut is located only to within 0.5\,s.
 
-\paragraph{Latent diffusion with explicit rhythm.} Latent diffusion \citep{rombach2022ldm} with DiT denoisers \citep{peebles2023dit}, DDIM \citep{song2021ddim}, classifier-free guidance \citep{ho2022cfg} and the $v$-objective \citep{salimans2022progressive} denoises all latent frames jointly, which suits time-aligned conditioning; Stable Audio Open \citep{evans2025sao} supplies a 44.1\,kHz stereo VAE. LORIS \citep{yu2023loris} conditions latent diffusion on rhythmic cues from dance and sports. Diff-V2M \citep{ji2026diffv2m}, closest to us, trains a DiT on the frozen Stable Audio Open VAE and feeds scene transitions and visual beats, one value per second, to a predicted onset curve; it beats VidMuse's V2M-bench FAD (1.761 vs.\ 2.588) but reports no synchronization metric. Later systems differ mainly in how timing enters: MuVi \citep{li2024muvi} learns it contrastively, VidMusician \citep{li2024vidmusician} through zero-initialized layers over local visual features, DyViM \citep{liu2025dyvim} from frame-wise optical-flow dynamics, and BS-BGM \citep{sun2025bsbgm} (by its title) from shot boundaries. VeM \citep{tong2026vem} aligns scene transitions with beats at 16\,fps, but its transition--beat IoU (0.5\,s threshold) has no chance correction, so dense beats score well regardless of the video, and none of these isolates timing in a controlled ablation on V2M-bench.
+\paragraph{Latent diffusion with explicit rhythm.} Latent diffusion \citep{rombach2022ldm} with DiT denoisers \citep{peebles2023dit}, DDIM \citep{song2021ddim}, classifier-free guidance \citep{ho2022cfg} and the $v$-objective \citep{salimans2022progressive} denoises all latent frames jointly, which suits time-aligned conditioning; Stable Audio Open \citep{evans2025sao} supplies a 44.1\,kHz stereo VAE. LORIS \citep{yu2023loris} conditions latent diffusion on rhythmic cues from dance and sports. Diff-V2M \citep{ji2026diffv2m}, closest to us, trains a DiT on the frozen Stable Audio Open VAE and feeds scene transitions and visual beats, one value per second, to a predicted onset curve; it beats VidMuse's V2M-bench FAD (1.761 vs.\ 2.588) but reports no synchronization metric. Later systems differ mainly in how timing enters: MuVi \citep{li2024muvi} learns it contrastively, VidMusician \citep{li2024vidmusician} through zero-initialized layers over local visual features, DyViM \citep{liu2025dyvim} from frame-wise optical-flow dynamics, and BS-BGM \citep{sun2025bsbgm} (by its title) from shot boundaries. VeM \citep{tong2026vem} aligns scene transitions with beats at 16\,fps; its transition--beat IoU lacks chance correction. None isolates timing in a controlled ablation on V2M-bench.
 
-\paragraph{Positioning.} Cut and motion conditioning are not new, and we do not claim to be first to model temporal alignment. We contribute a controlled study: (i) three variants sharing generator, data, initialization and budget, so a sync gain is attributable to the timing input; (ii) cut/motion tracks on the 46\,ms latent grid (cuts blurred with $\sigma=50$\,ms, motion from 8\,FPS flow), far finer than Diff-V2M's 1\,s features, through a zero-initialized additive branch; (iii) Sync Gain, chance-corrected and checked on ground truth (E1) before any model comparison. Most surfaced in our AI-assisted literature check of Nov 17, 2026; per handout \S1.6 we propose to stay the course.
+\paragraph{Positioning.} Cut and motion conditioning are not new, and we do not claim to be first to model temporal alignment. We contribute a controlled study: (i) three variants sharing generator, data, initialization and budget, so a sync gain is attributable to the timing input; (ii) cut/motion tracks on the 46\,ms latent grid (cuts blurred with $\sigma=50$\,ms, motion from 8\,FPS flow), far finer than Diff-V2M's 1\,s features, through a zero-initialized additive branch; (iii) Sync Gain, chance-corrected and checked on ground truth (E1) before any model comparison. Our Nov 17 literature review supports this plan.
 
 \begin{table*}[t]
   \centering\footnotesize
@@ -185,11 +185,11 @@ where $\tilde c$ is zeroed with probability 0.1. Sampling uses 250 DDIM steps wi
 % ------------------------------------------------------------------
 \section{Experiments}
 \label{sec:exp}
-Comparisons use the 300 fixed windows (E2 also at full length), with paired per-video 95\% bootstrap intervals (10,000 resamples; 1,000 for FAD); a difference counts if its interval excludes zero, and ``within margin'' means it lies inside a preset margin \TODO{set FAD/ImageBind margins}. With one seed per variant, intervals capture video, not seed, variance.
+To investigate the modest signal, we plan a Diff-V2M-inspired rhythm auxiliary loss (not yet implemented) and an optional high-alignment training subset, selected using training data only; the benchmark protocol stays fixed. We score each system on FAD, ImageBind, Sync Gain and VeM-inspired transition--beat IoU. Comparisons use 300 fixed windows (E2 also full length) and paired 95\% bootstrap intervals (10,000 resamples; 1,000 for FAD); Sync Gain improvement requires an interval above zero. Against D-Seq, the predeclared margins allow D-Temporal FAD at most 10\% higher and ImageBind at most 0.01 lower; the relevant 95\% bounds must rule out worse degradation. With one seed per variant, intervals capture video, not seed, variance.
 \textbf{E1, metric check} (done; Figure~\ref{fig:e1}a,b): real pairs vs.\ shifted and mismatched controls; \emph{hypothesis} SG(GT) $>0$ and above both controls, since editors cut to music; it gates all sync claims.
 \textbf{E2, replication} (Table~\ref{tab:results}a): \emph{expect} full-length FAD 2.46--2.59 and ImageBind 0.196--0.202.
-\textbf{E3, audit} (RQ1: do existing models synchronize beyond chance?): Sync Gain of VidMuse (and Diff-V2M); \emph{expect} $>0$ but below GT.
-\textbf{E4, ablation} (RQ2: does frame-accurate conditioning raise synchronization without hurting quality? Table~\ref{tab:results}b, Figure~\ref{fig:e1}c): \emph{hypothesis} D-Temporal $>$ D-Seq $>$ D-Global in SG, FAD and ImageBind within margin.
+\textbf{E3, audit} (RQ1: do existing models synchronize beyond chance?): Sync Gain and transition--beat IoU of VidMuse (and Diff-V2M); \emph{expect} $>0$ but below GT.
+\textbf{E4, ablation} (RQ2: does frame-accurate conditioning raise synchronization without hurting quality? Table~\ref{tab:results}b, Figure~\ref{fig:e1}c): \emph{hypothesis} D-Temporal $>$ D-Seq $>$ D-Global in SG; D-Temporal FAD and ImageBind within the D-Seq margins.
 \textbf{E5} (RQ3: how does our small model compare with VidMuse?): \emph{expect} higher SG and FAD close to VidMuse's.
 \textbf{E6} (optional): 1,000--2,800 training videos; \emph{expect} FAD to keep improving after SG saturates.
 
@@ -211,9 +211,9 @@ Comparisons use the 300 fixed windows (E2 also at full length), with paired per-
   \label{fig:e1}
 \end{figure}
 
-\paragraph{Results so far: E1 (a metric check, not a model).} All \EoneRecords{} windows were scored without failure; \EoneQualified{} have $\ge$5 cuts. Real pairs hit an onset for \EoneGTRaw{} of cuts against a 1000-shift null of \EoneNullMean{}, so SG $=\EoneGTMean$ (positive in \EoneGTPos\% of windows); one random shift of the cuts gives $\EoneShMean$, another video's music $\EoneMmMean$. The paired gaps, $+\EoneDiffSh$ $[\EoneDiffShLo, \EoneDiffShHi]$ and $+\EoneDiffMm$ $[\EoneDiffMmLo, \EoneDiffMmHi]$, exclude zero, which meets the proposal's ``continue'' criterion (our go/no-go call: \TODO{confirm}). The signal is weak, so training pairs carry only a modest cut--onset relation. Hit rate peaks when cuts move \EoneLagPeak\,s later (Figure~\ref{fig:e1}b): onsets tend to follow cuts; $\tau$ stays frozen. The repository's scorer reproduces all \EoneQualified{} ground-truth scores. ImageBind is \IBgt{} for real music (the papers report 0.241 and 0.2379 for ground truth) and \IBmm{} for another video's music. No model output exists yet; the VidMuse baseline needs a GPU.
+\paragraph{Results so far: E1 (a metric check, not a model).} All \EoneRecords{} windows were scored without failure; \EoneQualified{} have $\ge$5 cuts. Real pairs hit an onset for \EoneGTRaw{} of cuts against a 1000-shift null of \EoneNullMean{}, so SG $=\EoneGTMean$ (positive in \EoneGTPos\% of windows); one random shift of the cuts gives $\EoneShMean$, another video's music $\EoneMmMean$. The paired gaps $+\EoneDiffSh$ $[\EoneDiffShLo, \EoneDiffShHi]$ and $+\EoneDiffMm$ $[\EoneDiffMmLo, \EoneDiffMmHi]$ exclude zero, meeting the proposal's criterion. We will proceed while acknowledging the modest signal; this supports the metric, not model performance. Hit rate peaks when cuts move \EoneLagPeak\,s later (Figure~\ref{fig:e1}b): onsets tend to follow cuts; $\tau$ stays frozen. ImageBind is \IBgt{} for real music (the papers report 0.241 and 0.2379 for ground truth) and \IBmm{} for another video's music. Neither VidMuse nor Vid2Vibe has been evaluated; baseline replication is pending.
 
-\paragraph{Engineering checks.} The 292 CPU tests cover shapes, bit-exact D-Temporal/D-Seq equality at initialization, shifted-track responses and exact resume; a full-size CPU smoke run trains, resumes and samples each variant.
+\paragraph{Engineering checks.} CPU tests cover shapes, initialization equality, shifted tracks and resume; a full-size CPU smoke run trains, resumes and samples each variant.
 
 % ------------------------------------------------------------------
 \section{Plan, Human Work, and AI Use}
@@ -224,37 +224,37 @@ Comparisons use the 300 fixed windows (E2 also at full length), with paired per-
     \toprule
     Milestone & Target & Owner \\
     \midrule
-    Stable Audio Open license; VAE tests & Nov 21 & Rohan \\
-    GPU access & \TODO{date} & All \\
-    Training media, features, latents & Nov 25 & Taha \\
-    VidMuse replication (E2), audit (E3) & Nov 25 & Ethan \\
-    Pipeline sanity run, shift test, budget & Nov 25 & Rohan \\
-    Train the three variants & Nov 26--29 & Rohan \\
-    Generate and evaluate E4/E5 & Nov 30 & Ethan \\
+    Stable Audio Open license; VAE tests & Before training & Rohan \\
+    GPU access & When available & All \\
+    Training media, features, latents & After GPU access & Taha \\
+    VidMuse replication (E2), audit (E3) & After GPU access & Ethan \\
+    Pipeline sanity run, shift test, budget & After GPU access & Rohan \\
+    Train the three variants & After setup & Rohan \\
+    Generate and evaluate E4/E5 & After training & Ethan \\
     Liaison Meeting 2 & Nov 28--Dec 1 & All \\
     Poster PDF; poster session & Dec 2; Dec 4, 6:50--10pm & All \\
     Final summary, code upload & Thu Dec 10 & All \\
     \bottomrule
   \end{tabularx}
-  \caption{Remaining milestones; owners follow the proposal's split. Internal targets: \TODO{agent-proposed; confirm}.}
+  \caption{Remaining milestones; owners follow the proposal's split. GPU-dependent work is ordered by prerequisite.}
   \label{tab:timeline}
 \end{table}
 
-\paragraph{Timeline} (Table~\ref{tab:timeline}; Rohan: modeling, Taha: data, Ethan: evaluation). GPU access, then training media, is the critical path; if either slips past Nov 25 we cut stretch runs and data size first, keeping one fair run of all three variants.
+\paragraph{Timeline} (Table~\ref{tab:timeline}; Rohan: modeling, Taha: data, Ethan: evaluation). GPU access and completion of data preprocessing are on the critical path; once available, we will run the GPU smoke test before training.
 \textbf{Versus the proposal's midway goals}: E1 is done; the shift test passes only for an untrained branch; E2, E3 and D-Global samples are blocked (GPU, VAE). We now wrap stable-audio-tools directly (Diff-V2M has no license); Caption2Music is optional.
 
-\paragraph{Human work.} The research question, the VidMuse baseline, the data-scaling alternative and the choice of V2M come from our project declaration form (Oct 21). \TODO{each member: what you designed, wrote, reviewed or decided; all commits come from one account, so record Taha's and Ethan's work}.
+\paragraph{Human work.} Rohan leads modeling/training, Taha data/video and Ethan baselines/evaluation. All three independently reviewed the code against lecture code and notes.
 
-\paragraph{AI use so far.} We used Claude (Anthropic), mainly as an autonomous coding agent (Claude Code). It drafted the proposal (from our form answers) and the implementation plan, edited the planning documents (85 agent commits, Nov 10--12), and on Nov 17 wrote the code under \code{src/}, including \code{temporal\_branch.py} and \code{sync\_gain.py}, which the proposal reserved for us. \textbf{This summary was drafted by an AI agent (Claude Code, Claude Opus 5.5)}, which also ran E1 and ImageBind and checked every citation against DOI, arXiv or PMLR metadata. \emph{Checks so far, all by AI:} tests, an E1 cross-check against the repository's scorer, targets read from the papers, a separate AI review. \TODO{human verification: who reviewed which AI output, and how}.
+\paragraph{AI use so far.} Claude Code drafted the proposal and plan, made 85 planning commits, and wrote \code{src/}, including \code{temporal\_branch.py} and \code{sync\_gain.py}, which the proposal reserved for us. \textbf{This summary was drafted by an AI agent (Claude Code, Claude Opus 5.5)}, which ran E1 and ImageBind and checked citation metadata. Codex added the VeM-inspired metric and report updates. Checks include tests, an E1 cross-check and independent review by each team member against lecture code and notes.
 
 \paragraph{AI use from now on.} Claude for code, plots and editing, not for hypotheses, listening or interpretation; two of us re-derive \code{sync\_gain.py} and \code{temporal\_branch.py}, and every AI change gets a second member's review and a test.
 
 % ------------------------------------------------------------------
 \section{Thought Experiment on Compute}
 \label{sec:compute}
-\paragraph{Actual use: 0 GPU-hours (\$0).} No GPU yet; all work ran on an Apple M3 Pro laptop (12 cores, 18\,GB). Measured: tests \TestSuiteSeconds\,s; TransNet V2 on 300 videos \CutsMinutes\,min (4 CPU processes; Apple's MPS lacks an operator it needs); E1 onsets, controls and bootstrap \EoneSeconds\,s; ImageBind \IBminutes\,min. \TODO{add other team compute, e.g.\ downloads}.
+\paragraph{Actual use: 0 GPU-hours (\$0).} No GPU yet; all work ran on an Apple M3 Pro laptop (12 cores, 18\,GB). Measured: tests \TestSuiteSeconds\,s; TransNet V2 on 300 videos \CutsMinutes\,min (4 CPU processes; Apple's MPS lacks an operator it needs); E1 onsets, controls and bootstrap \EoneSeconds\,s; ImageBind \IBminutes\,min. No GPU credits have been issued.
 
-\paragraph{With \$1{,}000 of credits.} We would rent \code{g6e.xlarge} (1$\times$L40S, 48\,GB) at \$1.86/h, 537 GPU-hours (\href{https://getdeploying.com/aws}{getdeploying.com/aws}, accessed Nov 17, 2026; an H100 at \$6.88/h buys 145\,h). Table~\ref{tab:budget} gives \emph{estimated} hours (our plan's figures, training and debugging doubled). Beyond the current plan it buys two seeds per variant, E6 and a 1\,Hz-track D-Temporal that tests whether frame accuracy matters.
+\paragraph{With \$1{,}000 of credits.} We would rent \code{g6e.xlarge} (1$\times$L40S, 48\,GB) at \$1.86/h, 537 GPU-hours (\href{https://getdeploying.com/aws}{getdeploying.com/aws}, Nov 17, 2026). Table~\ref{tab:budget} estimates hours for two seeds per variant, E6 and a 1\,Hz-track D-Temporal.
 
 \begin{table}[!h]
   \centering\scriptsize

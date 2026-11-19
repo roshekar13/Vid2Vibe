@@ -42,9 +42,10 @@ from .metrics import (
     summarize,
 )
 from .sync_gain import MIN_CUTS, N_SHIFTS, SEED, TAU_S, sync_gain
+from .transition_beat import TOLERANCE_S, beat_protocol, detect_beats, transition_beat_iou
 
 GROUND_TRUTH = "ground_truth"
-METRICS = ("sync_gain", "fad", "imagebind")
+METRICS = ("sync_gain", "fad", "imagebind", "transition_beat_iou")
 
 
 def window_cuts(record: ManifestRecord, data_cfg: DataConfig) -> List[float]:
@@ -88,9 +89,12 @@ def score_system(args) -> int:
         row = {"crop_id": record.crop_id, "video_id": record.video_id, "crop_start_s": record.crop_start_s,
                "source": str(sources[record.crop_id] or record.audio_path), "sample_rate": sr,
                "channels": int(audio.shape[0])}
+        cuts = window_cuts(record, data_cfg) if {"sync_gain", "transition_beat_iou"} & set(metrics) else None
         if "sync_gain" in metrics:
-            result = sync_gain(window_cuts(record, data_cfg), detect_onsets(audio, sr), EVAL_WINDOW_SECONDS)
+            result = sync_gain(cuts, detect_onsets(audio, sr), EVAL_WINDOW_SECONDS)
             row["sync_gain"] = result.as_dict()
+        if "transition_beat_iou" in metrics:
+            row["transition_beat_iou"] = transition_beat_iou(cuts, detect_beats(audio, sr), EVAL_WINDOW_SECONDS)
         if embedder is not None:
             embeddings[record.crop_id] = embedder.embed(audio, sr)
         if scorer is not None:
@@ -120,6 +124,13 @@ def score_system(args) -> int:
         aggregate["sync_gain"] = {**summarize(gains), "qualified_windows": len(gains)}
         aggregate["raw_hit_rate"] = summarize([r["sync_gain"]["raw_hit_rate"] for r in per_video
                                                if r["sync_gain"]["qualified"]])
+    if "transition_beat_iou" in metrics:
+        scores = [r["transition_beat_iou"]["score"] for r in per_video]
+        aggregate["transition_beat_iou"] = summarize(scores)
+        aggregate["protocol"]["transition_beat_iou"] = {"source": "VeM-inspired adaptation; not a verified reproduction",
+            "tolerance_s": TOLERANCE_S, "matching": "maximum-cardinality one-to-one, sorted greedy",
+            "cuts": "TransNet V2 files from data preparation", "beats": beat_protocol(),
+            "empty_union": "undefined; excluded from aggregate", "chance_correction": False}
     if embedder is not None:
         np.savez_compressed(out / "vggish_embeddings.npz", **embeddings)
         aggregate["fad_protocol"] = VGGishEmbedder.protocol()
@@ -138,7 +149,7 @@ def score_system(args) -> int:
         aggregate["imagebind"] = summarize([r["imagebind"] for r in per_video])
     save_json(out / "aggregate.json", aggregate)
     print(json.dumps({k: aggregate[k] for k in aggregate if k in ("system", "n_windows", "sync_gain", "fad",
-                                                                   "imagebind")}, indent=1))
+                                                                   "imagebind", "transition_beat_iou")}, indent=1))
     return 0
 
 
@@ -158,6 +169,12 @@ def compare_systems(args) -> int:
     if len(sg_ids) >= 2:
         report["sync_gain"] = paired_bootstrap([a[c]["sync_gain"]["gain"] for c in sg_ids],
                                                [b[c]["sync_gain"]["gain"] for c in sg_ids], seed=args.seed)
+    tb_ids = [c for c in common if a[c].get("transition_beat_iou", {}).get("score") is not None
+              and b[c].get("transition_beat_iou", {}).get("score") is not None]
+    if len(tb_ids) >= 2:
+        report["transition_beat_iou"] = paired_bootstrap(
+            [a[c]["transition_beat_iou"]["score"] for c in tb_ids],
+            [b[c]["transition_beat_iou"]["score"] for c in tb_ids], seed=args.seed)
     ib_ids = [c for c in common if "imagebind" in a[c] and "imagebind" in b[c]]
     if len(ib_ids) >= 2:
         report["imagebind"] = paired_bootstrap([a[c]["imagebind"] for c in ib_ids], [b[c]["imagebind"] for c in ib_ids],
@@ -180,7 +197,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     s.add_argument("--system", required=True)
     s.add_argument("--audio-dir", type=Path, default=None)
     s.add_argument("--out-root", type=Path, required=True)
-    s.add_argument("--metrics", default="sync_gain,fad,imagebind")
+    s.add_argument("--metrics", default="sync_gain,fad,imagebind,transition_beat_iou")
     s.add_argument("--data-config", type=Path, default=None)
     s.add_argument("--limit", type=int, default=0)
     s.add_argument("--device", default="cuda")

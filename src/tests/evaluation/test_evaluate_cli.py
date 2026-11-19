@@ -87,3 +87,22 @@ def test_missing_outputs_fail_unless_allowed(bench_root, monkeypatch, tmp_path):
                           "--metrics", "sync_gain", "--allow-missing"]) == 0
     agg = json.loads((out_root / "p/aggregate.json").read_text())
     assert agg["n_windows"] == 1 and len(agg["missing"]) == 2
+
+
+def test_transition_beat_score_and_compare(bench_root, monkeypatch):
+    root, _ = bench_root
+    monkeypatch.setenv("VID2VIBE_DATA_ROOT", str(root))
+    monkeypatch.setattr("vid2vibe.evaluation.evaluate.detect_beats", lambda audio, sr: np.array(CUTS))
+    out_root = root / "outputs/tb_metrics"
+    for name in ("a", "b"):
+        audio_dir = _system_dir(root, name, CUTS)
+        assert evaluate_main(["score", "--system", name, "--audio-dir", str(audio_dir), "--out-root",
+                              str(out_root), "--metrics", "transition_beat_iou"]) == 0
+    agg = json.loads((out_root / "a/aggregate.json").read_text())
+    assert agg["transition_beat_iou"]["mean"] == 1.0
+    assert agg["protocol"]["transition_beat_iou"]["chance_correction"] is False
+    rows = [json.loads(line) for line in (out_root / "a/per_video.jsonl").read_text().splitlines()]
+    assert all(row["transition_beat_iou"]["n_matches"] == len(CUTS) for row in rows)
+    assert evaluate_main(["compare", "--out-root", str(out_root), "--a", "a", "--b", "b"]) == 0
+    report = json.loads((out_root / "compare_a_vs_b.json").read_text())
+    assert report["transition_beat_iou"]["mean_diff"] == 0.0
