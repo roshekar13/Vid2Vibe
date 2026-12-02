@@ -1,0 +1,9 @@
+# Local OS metadata and Python caches
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local Python environments
+.venv*/
+venv/
