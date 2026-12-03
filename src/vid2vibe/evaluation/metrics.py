@@ -161,8 +161,9 @@ def paired_bootstrap(a: Sequence[float], b: Sequence[float], *, n_boot: int = 10
 
 
 def bootstrap_fad_difference(reference: List[np.ndarray], gen_a: List[np.ndarray], gen_b: List[np.ndarray], *,
-                             n_boot: int = 1000, seed: int = 0, ci: float = 0.95) -> Dict[str, float]:
-    """Paired bootstrap over videos of ``FAD(a) - FAD(b)`` (same resampled videos for refs and both systems)."""
+                             n_boot: int = 1000, seed: int = 0, ci: float = 0.95,
+                             baseline_scale: float = 1.0) -> Dict[str, float]:
+    """Bootstrap ``FAD(a) - baseline_scale * FAD(b)`` using paired video resamples."""
     n = len(reference)
     if not (len(gen_a) == len(gen_b) == n) or n < 2:
         raise ValueError("FAD bootstrap needs aligned per-video embeddings for refs and both systems")
@@ -171,9 +172,10 @@ def bootstrap_fad_difference(reference: List[np.ndarray], gen_a: List[np.ndarray
     for _ in range(n_boot):
         idx = rng.integers(0, n, size=n)
         ref = [reference[i] for i in idx]
-        diffs.append(fad_from_embeddings(ref, [gen_a[i] for i in idx]) - fad_from_embeddings(ref, [gen_b[i] for i in idx]))
+        diffs.append(fad_from_embeddings(ref, [gen_a[i] for i in idx]) -
+                     baseline_scale * fad_from_embeddings(ref, [gen_b[i] for i in idx]))
     diffs = np.asarray(diffs)
     lo, hi = np.quantile(diffs, [(1 - ci) / 2, 1 - (1 - ci) / 2])
-    point = fad_from_embeddings(reference, gen_a) - fad_from_embeddings(reference, gen_b)
+    point = fad_from_embeddings(reference, gen_a) - baseline_scale * fad_from_embeddings(reference, gen_b)
     return {"n": n, "fad_diff": float(point), "ci_low": float(lo), "ci_high": float(hi), "ci": ci,
-            "n_boot": n_boot, "excludes_zero": bool(lo > 0 or hi < 0)}
+            "n_boot": n_boot, "baseline_scale": baseline_scale, "excludes_zero": bool(lo > 0 or hi < 0)}

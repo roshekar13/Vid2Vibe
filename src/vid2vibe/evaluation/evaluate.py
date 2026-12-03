@@ -107,6 +107,8 @@ def score_system(args) -> int:
             write_wav(wav, audio, sr)
             row["imagebind"] = scorer.score(str(video), str(wav))
         per_video.append(row)
+        if len(per_video) % 25 == 0:
+            print(f"[{args.system}] scored {len(per_video)}/{len(records)} windows", flush=True)
 
     with (out / "per_video.jsonl").open("w", encoding="utf-8") as handle:
         for row in per_video:

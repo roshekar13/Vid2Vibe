@@ -132,6 +132,7 @@ def decode_frames(
     size: Tuple[int, int],
     max_frames: Optional[int] = None,
     crop_square: bool = False,
+    preserve_eof_frame: bool = False,
 ) -> np.ndarray:
     """Decode frames at ``fps`` from ``[start_s, start_s + duration_s)`` as uint8 ``[N, H, W, 3]``.
 
@@ -144,9 +145,10 @@ def decode_frames(
         f"scale={width}:{height}:force_original_aspect_ratio=increase:flags=bicubic,crop={width}:{height}"
         if crop_square else f"scale={width}:{height}:flags=bicubic"
     )
+    fps_filter = f"fps={fps}" + (":eof_action=pass" if preserve_eof_frame else "")
     cmd = [
         _require("ffmpeg"), "-v", "error", "-ss", f"{start_s:.6f}", "-t", f"{duration_s:.6f}", "-i", str(path),
-        "-an", "-vf", f"fps={fps},{geometry}", "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1",
+        "-an", "-vf", f"{fps_filter},{geometry}", "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1",
     ]
     if max_frames is not None:
         cmd[-1:-1] = ["-frames:v", str(max_frames)]  # output option, placed before "pipe:1"

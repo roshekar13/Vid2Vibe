@@ -48,6 +48,17 @@ def test_fad_bootstrap_orders_systems():
     assert result["fad_diff"] < 0 and result["excludes_zero"]
 
 
+def test_fad_bootstrap_applies_relative_margin(monkeypatch):
+    monkeypatch.setattr("vid2vibe.evaluation.metrics.fad_from_embeddings",
+                        lambda ref, gen: float(np.mean([x[0, 0] for x in gen])))
+    ref = [np.zeros((1, 1)) for _ in range(4)]
+    temporal = [np.array([[2.0]]) for _ in ref]
+    sequential = [np.array([[2.0]]) for _ in ref]
+    result = bootstrap_fad_difference(ref, temporal, sequential, n_boot=20, baseline_scale=1.1)
+    assert result["fad_diff"] == pytest.approx(-0.2)
+    assert result["ci_high"] == pytest.approx(-0.2)
+
+
 def test_summarize_ignores_missing():
     s = summarize([1.0, None, 3.0, float("nan")])
     assert s["n"] == 2 and s["mean"] == 2.0

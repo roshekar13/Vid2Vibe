@@ -78,6 +78,11 @@ class StageRunner:
             except Exception as exc:  # keep going; every failure is logged with its reason
                 self.failures.append({"item": name, "error": f"{type(exc).__name__}: {exc}",
                                       "trace": traceback.format_exc(limit=3), "time": _now()})
+            processed = self.done + len(self.failures)
+            if processed and processed % 25 == 0:
+                print(f"[{self.stage}:{self.split}] processed={processed} "
+                      f"skipped_existing={self.skipped} failed={len(self.failures)} "
+                      f"elapsed_s={time.time() - start:.0f}", flush=True)
         if self.failures:
             self.log_path.parent.mkdir(parents=True, exist_ok=True)
             with self.log_path.open("a", encoding="utf-8") as handle:

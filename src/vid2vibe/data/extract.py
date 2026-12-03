@@ -84,7 +84,7 @@ class ClipFeatureExtractor:
         first = start_s + 0.5 / rate_hz
         frames = decode_frames(
             video, start_s=first, duration_s=count / rate_hz, fps=rate_hz, size=(CLIP_SIZE, CLIP_SIZE),
-            max_frames=count, crop_square=True,
+            max_frames=count, crop_square=True, preserve_eof_frame=True,
         )
         if frames.shape[0] < count:
             raise MediaError(f"{video}: decoded {frames.shape[0]} of {count} frames from {start_s:.3f}s")
