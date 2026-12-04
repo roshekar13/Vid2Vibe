@@ -1,6 +1,6 @@
 # Vid2Vibe: experimental results on Modal
 
-Status: 3 December 2026. These are experimental results from the completed runs, not published VidMuse results. The VidMuse baseline has not yet been run on this benchmark. Values below come from the run output shared by the team; raw artifacts remain on the Modal volume `vid2vibe-data`.
+Status: 4 December 2026. These are experimental results from the completed runs, not published VidMuse results. Values below come from the run output shared by the team; raw artifacts remain on the Modal volume `vid2vibe-data`.
 
 ## Setup and training
 
@@ -30,6 +30,7 @@ FAD is lower-is-better; ImageBind, Sync Gain and transition–beat IoU are highe
 | D-Global | 3.2948 | 0.21384 | -0.00519 | 0.24287 |
 | D-Seq | 3.2540 | 0.21684 | -0.00301 | 0.24055 |
 | D-Temporal | 3.2053 | 0.22255 | 0.05759 | 0.24198 |
+| VidMuse (pretrained baseline) | 3.0341 | 0.20806 | -0.01131 | 0.23892 |
 | Reference audio | 0.0000* | 0.24250 | — | — |
 
 *Reference FAD is zero because the reference distribution is compared with itself; it is a sanity check, not a generative model score. FAD uses VGGish embeddings against benchmark reference audio. ImageBind measures video–audio semantic similarity. Timing scores are stored in `/data/outputs/metrics_timing/` and quality scores in `/data/outputs/metrics_quality/`.
@@ -51,8 +52,10 @@ Differences are first system minus second system. Intervals are paired 95% boots
 
 On this benchmark, D-Temporal has higher Sync Gain and ImageBind than D-Seq, with intervals excluding zero. The FAD and transition–beat differences between those two include zero. These intervals quantify variation across evaluation windows for these checkpoints, not variation across training seeds. They do not establish convergence, listening quality, or generalization across independently trained models. The project’s separate prespecified FAD non-degradation test uses a scaled difference and is not established by the unscaled FAD interval above.
 
-## Remaining baseline and provenance
+## VidMuse baseline and provenance
 
-The official pretrained VidMuse checkpoint remains to be evaluated; no VidMuse number above is an experimentally measured baseline. The project plan lists the paper's approximately 2.459 FAD and 0.202 ImageBind as published reference values, not our results. Common-window scores should use the same benchmark and scoring code as the three models; a full-length paper-protocol attempt must be labeled separately.
+The official pretrained VidMuse checkpoint was run on the same 300 benchmark windows and scored with the same metrics. This is checkpoint inference, not VidMuse retraining. Generation used 30-second video crops, top-k 250, top-p 0, temperature 1 and classifier-free guidance 3; outputs were 32 kHz mono. The generation log warned that some images might already be rescaled; the actual input values and any effect on the result have not been verified. The paired VidMuse-versus-D-Temporal comparisons remain to be run.
+
+The project plan lists the paper's approximately 2.459 FAD and 0.202 ImageBind as published reference values, not our results. Differences in evaluation protocol and implementation mean the matched-window result is not a direct reproduction of the paper's full-length protocol. VidMuse timing and quality outputs were reported by Modal apps `ap-rZq41z1EYVPDqIqP1TVQmM` and `ap-AITY3rNh3fA9baVGbeeFC8`, respectively.
 
 Sources: Modal job output and comparison JSON printed in the team's terminal logs, including timing comparison app `ap-C4Gql8DufJ8edaaxsfa4Rw` and quality comparison app `ap-YWe7Pg5xfy7uKIQZpVvEGb`; configuration and protocol are documented in [MODEL_TRAINING.md](../../MODEL_TRAINING.md). No raw model weights or generated audio are committed in this file.
