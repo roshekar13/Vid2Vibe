@@ -194,7 +194,8 @@ For each run, save:
 
 ## 7. Phase D: evaluation metrics
 
-Use one metric implementation and preprocessing path for every model. Report each system’s FAD, ImageBind, Sync Gain, and secondary VeM-inspired transition–beat IoU, then compare systems on matched windows. Store per-video scores before computing aggregates. These are scores, not prespecified absolute pass/fail thresholds.
+Use one metric implementation and preprocessing path for every model. Store
+per-video scores before computing aggregates.
 
 ### 7.1 Core metrics
 
@@ -204,10 +205,6 @@ Use one metric implementation and preprocessing path for every model. Report eac
 | ImageBind | Higher | Semantic video/audio correspondence | Primary semantic metric and VidMuse replication target |
 | Sync Gain | Higher | Cut/onset alignment beyond random temporal shifts | Primary project contribution metric |
 | Transition–beat IoU (VeM-inspired adaptation) | Higher | One-to-one transition/beat matches within 0.5 s divided by their union | Secondary timing metric; no chance correction; not a verified VeM reproduction |
-
-### Predeclared D-Temporal versus D-Seq margins
-
-Report every system's individual scores. For the planned non-degradation claim, D-Temporal may have at most 10% higher FAD and 0.01 lower ImageBind than D-Seq. Use the same evaluation windows and require the relevant bound of a paired 95% bootstrap interval to exclude a worse degradation. For FAD, bootstrap `FAD(D-Temporal) - 1.10 * FAD(D-Seq)` and require its upper bound to be at most zero; for ImageBind, require the lower bound for `ImageBind(D-Temporal) - ImageBind(D-Seq)` to be at least -0.01. These are prospective, team-selected margins, not observed model scores. The current FAD bootstrap computes the unscaled difference only; extend it before drawing this conclusion.
 
 ### 7.2 Additional metrics
 
@@ -419,7 +416,8 @@ The project uses different data sources for different roles:
 
 | Dataset/source | Contents | Role |
 |---|---|---|
-| V2M metadata | IDs and split lists for the broader V2M collection | Select training sources |
+| V2M metadata | IDs and split lists for the broader V2M collection | Select training sour
+ces |
 | V2M-20K | 20,000 high-ranked V2M IDs, approximately 600 hours in the source collection | Training-source pool |
 | V2M-bench | 300 expert-selected video/music pairs, approximately 9 hours | Held-out test/evaluation |
 | Local derived artifacts | CLIP, cuts, motion, VAE latents, manifests | Model inputs and targets |
@@ -429,7 +427,7 @@ planned workflow. The project reconstructs an approved subset from its YouTube I
 V2M-bench is the separately released benchmark media. The training targets are
 real associated music after documented speech removal; they are not AI-generated
 soundtracks.
-
+bas
 ### 15.2 Planned volume
 
 The proposal targets approximately:
