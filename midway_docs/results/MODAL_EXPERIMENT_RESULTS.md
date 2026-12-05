@@ -41,6 +41,10 @@ Differences are first system minus second system. Intervals are paired 95% boots
 
 | Comparison | Metric | Difference | 95% interval |
 |---|---|---:|---:|
+| D-Temporal − VidMuse | Sync Gain | +0.06890 | [0.04784, 0.08972] |
+| D-Temporal − VidMuse | Transition–beat IoU | +0.00306 | [-0.00416, 0.01021] |
+| D-Temporal − VidMuse | ImageBind | +0.01450 | [0.00309, 0.02562] |
+| D-Temporal − VidMuse | FAD | +0.17124 | [-0.23452, 0.53840] |
 | D-Temporal − D-Seq | Sync Gain | +0.06061 | [0.04878, 0.07219] |
 | D-Temporal − D-Seq | Transition–beat IoU | +0.00143 | [-0.00364, 0.00666] |
 | D-Temporal − D-Seq | ImageBind | +0.00571 | [0.00233, 0.00903] |
@@ -50,11 +54,11 @@ Differences are first system minus second system. Intervals are paired 95% boots
 | D-Seq − D-Global | ImageBind | +0.00300 | [0.00025, 0.00583] |
 | D-Seq − D-Global | FAD | -0.04085 | [-0.10792, 0.02495] |
 
-On this benchmark, D-Temporal has higher Sync Gain and ImageBind than D-Seq, with intervals excluding zero. The FAD and transition–beat differences between those two include zero. These intervals quantify variation across evaluation windows for these checkpoints, not variation across training seeds. They do not establish convergence, listening quality, or generalization across independently trained models. The project’s separate prespecified FAD non-degradation test uses a scaled difference and is not established by the unscaled FAD interval above.
+On this benchmark, D-Temporal has higher Sync Gain and ImageBind than both D-Seq and VidMuse, with paired intervals excluding zero. Its FAD and transition–beat differences against either comparator have intervals that include zero. The VidMuse comparisons use 271 qualifying windows for Sync Gain and 300 for the other metrics. These intervals quantify variation across evaluation windows for these checkpoints, not variation across training seeds. They do not establish convergence, listening quality, or generalization across independently trained models. The project’s separate prespecified FAD non-degradation test uses a scaled difference and is not established by the unscaled FAD interval above.
 
 ## VidMuse baseline and provenance
 
-The official pretrained VidMuse checkpoint was run on the same 300 benchmark windows and scored with the same metrics. This is checkpoint inference, not VidMuse retraining. Generation used 30-second video crops, top-k 250, top-p 0, temperature 1 and classifier-free guidance 3; outputs were 32 kHz mono. The generation log warned that some images might already be rescaled; the actual input values and any effect on the result have not been verified. The paired VidMuse-versus-D-Temporal comparisons remain to be run.
+The official pretrained VidMuse checkpoint was run on the same 300 benchmark windows and scored with the same metrics. This is checkpoint inference, not VidMuse retraining. Generation used 30-second video crops, top-k 250, top-p 0, temperature 1 and classifier-free guidance 3; outputs were 32 kHz mono. The generation log warned that some images might already be rescaled; the actual input values and any effect on the result have not been verified. The paired D-Temporal-minus-VidMuse comparisons above were reported by Modal apps `ap-SAPSxU8nAOlI53NkbEfwO2` and `ap-cBpIGctqKtL90EVmshcsfb`.
 
 The project plan lists the paper's approximately 2.459 FAD and 0.202 ImageBind as published reference values, not our results. Differences in evaluation protocol and implementation mean the matched-window result is not a direct reproduction of the paper's full-length protocol. VidMuse timing and quality outputs were reported by Modal apps `ap-rZq41z1EYVPDqIqP1TVQmM` and `ap-AITY3rNh3fA9baVGbeeFC8`, respectively.
 
