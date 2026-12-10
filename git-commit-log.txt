@@ -1,0 +1,23 @@
+c34250f Add final executive summary (draft)
+c4dea98 minor changes
+e535a6a Add VidMuse paired comparison results
+76d2c42 Add VidMuse baseline evaluation results
+f3fa394 modal results pushed to main
+8df2cf0 Document Modal experimental results
+26eeeb1 Remove generated repository artifacts
+1def695 Update midway PDF with current introduction
+6f0a868 Drop unused lineno package from midway template for TinyTeX builds
+7563306 Rewrite midway introduction status to reflect coded stack and training in progress
+14919b9 repo cleaned up
+07a81e8 Merge branch 'main' of https://github.com/roshekar13/Vid2Vibe
+0100b44 midway docs updated
+5f5bced Add Reference Papers library with 28 Vid2Vibe bibliography PDFs
+29f572f VidMuse cloned, midway docs started
+9b6ced5 Add midway executive summary draft, E1 results and ledgers
+75d1a2e improved building markdown
+879f2a8 model building markdown updated
+210cd52 md implementation files created
+ebbfc20 project folder restructured
+053b495 project proposal updated
+cbf6cbf project proposal first draft created
+b5b3864 initializing repo
