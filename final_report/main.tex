@@ -1,0 +1,388 @@
+% Vid2Vibe final executive summary, 10-423/623/723 (Fall 2026).
+% Course template: the style block below is the course's 10x23project.sty, as embedded in our proposal and
+% midway sources (the repository root holds only the compiled template, Project_Latex_Template.pdf, copied here).
+% Build:  latexmk -pdf main.tex      Figures:  python3 -I final_report/scripts/make_figures.py (from the repo root)
+% Code line numbers cite commit c4dea98e7f36e617940c2f134ce6dc0230e5284e.
+% Every measured number comes from midway_docs/results/ (see the comment above each table) or is derived in the text.
+% DRAFTED BY AN AI AGENT (Claude Code) from the team's materials; red \todo{...} items must be resolved by the team.
+
+\begin{filecontents*}[overwrite]{10x23project.sty}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{10x23project}[Compact Project Style]
+
+% Packages
+\RequirePackage{natbib}      % For bibliography management
+\RequirePackage{graphicx}    % For including graphics
+\RequirePackage{amsmath}     % For math symbols and equations
+\RequirePackage{geometry}    % To adjust page margins
+\RequirePackage{hyperref}    % For hyperlinks in the document
+\RequirePackage{times}
+% lineno omitted, as in our midway build: re-tested for this report on Dec 10, 2026 with local TeX Live;
+% \RequirePackage[switch]{lineno} + \linenumbers prints the right-column numbers on top of the text.
+% Page count is unaffected (References still start at the top of page 7 with line numbers on).
+
+% Set the page geometry
+\geometry{a4paper, margin=0.75in}
+
+% ================================
+% Save space
+% ================================
+\RequirePackage{enumitem}
+\setlist{
+  topsep=3pt,    % Reduced space above and below the list
+  itemsep=2pt,   % Reduced space between items
+  parsep=0pt     % Removes extra space for multi-paragraph items
+}
+
+\RequirePackage[compact]{titlesec}
+
+\RequirePackage{titling}
+\setlength{\droptitle}{-3em}
+\end{filecontents*}
+
+\documentclass[twocolumn,11pt]{article}
+\usepackage{10x23project}
+\usepackage{amssymb}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{microtype}
+\usepackage[font=small,skip=3pt]{caption}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\raggedbottom
+
+\providecommand{\PgInfo}[2]{}
+\definecolor{vvaccent}{HTML}{2A78D6}
+\definecolor{todored}{HTML}{D11F1F}
+% Items the team must resolve before submitting. List them with: grep -o '\\todo{[^}]*}' main.tex
+\newcommand{\todo}[1]{\textcolor{todored}{\textbf{[TODO:} #1\textbf{]}}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\src}[2]{\texttt{\small #1}~l.\,#2}   % file and line range at commit c4dea98
+\newcommand{\SG}{\mathrm{SG}}
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=vvaccent}
+
+\begin{document}
+
+\title{Vid2Vibe: Diffusion-Based Soundtrack Generation from Video\\[2pt]\large Final Executive Summary}
+\author{Rohan Shekar \& Taha Shakeel \& Ethan White\\
+\texttt{\{rshekar, tshakeel, ethanwhi\}@andrew.cmu.edu}\\
+10-623 Generative AI Course Project}
+\date{December 10, 2026}
+
+\maketitle
+
+% ==================================================================
+\section{Introduction}
+A soundtrack should fit a video's content and move with its picture. Video-to-music (V2M) systems are scored on audio realism (FAD) and semantic match (ImageBind), and neither metric looks at timing. We asked: \emph{does explicit, frame-aligned scene-cut and motion conditioning make a latent video-to-music diffusion model follow visual events more closely, without hurting audio quality or semantic fit?}
+
+We built one latent diffusion model (a frozen Stable Audio Open VAE \citep{evans2025sao} and a 143.7M-parameter DiT \citep{peebles2023dit} trained from scratch) in three variants that differ only in conditioning (Figure~\ref{fig:overview}): \textbf{D-Global} (one pooled CLIP token), \textbf{D-Seq} (60 ordered CLIP tokens at 2\,FPS) and \textbf{D-Temporal} (D-Seq plus a cut and motion track at the 21.53\,Hz latent rate, through a zero-initialized branch). To measure timing we defined \emph{Sync Gain} (SG): the share of scene cuts within 100\,ms of a music onset, minus the share expected by chance. We validated it on real soundtracks first (E1). The baseline is the public VidMuse checkpoint \citep{tian2025vidmuse}, run on the same windows to replicate its published scores.
+
+\textbf{Results.} Each variant trained for 1,000 steps on 579 V2M clips on one NVIDIA L40S (Modal), and all four systems were scored on the 300 held-out V2M-bench videos. D-Temporal raised mean Sync Gain from $-0.003$ (D-Seq) to $+0.058$ (paired difference $+0.061$, 95\% CI $[0.049, 0.072]$), the real-soundtrack level in E1 ($0.057$), with no detectable FAD change and slightly higher ImageBind. D-Seq did not beat D-Global on timing, and VidMuse scored near zero. Our VidMuse ImageBind replicates (0.208 vs.\ 0.202) but FAD does not (3.034 vs.\ 2.459). All results use one seed and short training (\S\ref{sec:analysis}).
+
+\begin{figure*}[t]
+  \centering
+  \resizebox{0.93\textwidth}{!}{\input{figures/overview.tex}}
+  \caption{Vid2Vibe pipeline. Frozen extractors (dashed gray) process a silent 30\,s crop. CLIP tokens condition D-Global and D-Seq through cross-attention; D-Temporal also adds a two-channel cut/motion track to the DiT input through a zero-initialized branch (blue: our new components). 250 DDIM steps with guidance 3, then the frozen VAE decodes 44.1\,kHz audio. Our audio and VidMuse's go through one evaluation pipeline. Monospace labels are directories under \code{src/vid2vibe/}.}
+  \label{fig:overview}
+\end{figure*}
+
+% ==================================================================
+\section{Dataset and Task}
+\label{sec:data}
+\paragraph{Task.} Given a silent video crop $V$, generate a 44.1\,kHz stereo waveform $\hat{x}$ that is plausible music, fits $V$ semantically and lines up with its visual events. We learn $p_\theta(z\mid c(V))$ over latents $z=\mathcal{E}(x)\in\mathbb{R}^{64\times645}$ of a frozen VAE and decode $\hat{x}=\mathcal{D}(\hat z)$, with $c(V)$ from frames only. The VAE downsamples by 2048, so 645 latent frames cover 1,320,960 samples (29.954\,s), the window every system is scored on (\src{src/vid2vibe/common/contracts.py}{82--90}).
+
+\paragraph{Data.} VidMuse and Diff-V2M \citep{ji2026diffv2m} both report on the V2M benchmark \citep{tian2025vidmuse}, so we used V2M's two official releases (Table~\ref{tab:data}). V2M-20K lists YouTube IDs only; we downloaded videos with \code{yt-dlp}. The split builder (\src{src/vid2vibe/data/splits.py}{95--181}) removes every V2M-bench ID (none appeared among our 3,300 training and 260 validation candidates), keeps sources at least 30\,s long with audio, and caps training at 2,800. The frozen split had 579 usable training videos, one 30\,s crop each \todo{state why only 579 of the 3,300 candidates were usable: download yield, time, or a deliberate cap}. One validation video (\code{HgJQ3UZwTrs}) was shorter than 30\,s and was excluded before training, leaving 199.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  % Counts: MODAL_EXPERIMENT_RESULTS.md (setup table); candidates: data_config.yaml + STATUS_LEDGER.md.
+  \begin{tabularx}{\columnwidth}{@{}lXr@{}}
+    \toprule
+    Source & What we used & Clips \\
+    \midrule
+    V2M-20K IDs & training: one crop per usable video & 579 \\
+    \quad (same pool) & validation; checkpoint selection only & 199 \\
+    V2M-bench & held-out test, window $[0, 29.954)$\,s & 300 \\
+    \bottomrule
+  \end{tabularx}
+  \captionsetup{justification=raggedright,singlelinecheck=false}
+  \caption{Data used. IDs: \url{huggingface.co/datasets/Zeyue7/V2M}; benchmark (300 pairs, 9.0\,h, CC BY-NC 4.0): \url{huggingface.co/datasets/HKUSTAudio/VidMuse-V2M-Dataset}.}
+  \label{tab:data}
+\end{table}
+
+\paragraph{Preprocessing} (\code{src/vid2vibe/data/}). Demucs \citep{rouard2023htdemucs} removes vocals, and the target audio is normalized to $-20$\,LUFS. CLIP ViT-B/32 \citep{radford2021clip} embeds 60 frames at 2\,FPS and 32 frames spread over the crop. TransNet V2 \citep{soucek2024transnetv2} finds cuts, which we render as Gaussian pulses ($\sigma=50$\,ms). RAFT-small \citep{teed2020raft} gives mean flow speed at 8\,FPS, which we log-transform and z-score per video. Both are sampled at latent-frame centers $(k+\tfrac12)/21.533$\,s, giving a $2\times645$ track.
+
+\paragraph{Metrics} (\code{src/vid2vibe/evaluation/}). \textbf{FAD}$\downarrow$ \citep{kilgour2019fad} compares VGGish \citep{hershey2017vggish} embeddings (16\,kHz, no PCA) of generated and reference music over the 300 windows. \textbf{ImageBind}$\uparrow$ \citep{girdhar2023imagebind} is the cosine similarity of the video window's and the audio's embeddings. Neither sees timing, so we add \textbf{Sync Gain}$\uparrow$. With TransNet cut times $C$ and librosa \citep{mcfee2015librosa} onset times $O$ in a window of length $L$,
+\begin{equation}
+\begin{split}
+\SG &= H(C,O) - \tfrac{1}{S}\textstyle\sum_{s=1}^{S} H\big((C+u_s)\bmod L,\,O\big),\\
+H &= \tfrac{1}{|C|}\textstyle\sum_{c\in C}\mathbf{1}\big[\min_{o\in O}|c-o|\le\tau\big],
+\end{split}
+\label{eq:sg}
+\end{equation}
+with $\tau=100$\,ms (symmetric), $S=1000$ shifts $u_s\sim\mathcal{U}(2, L-2)$\,s (seed 0), scoring only windows with $|C|\ge5$ (271 of 300). Onsets are dense (2.8/s on the benchmark), so about half of all cuts hit one by chance; the shifted null removes that. A secondary VeM-inspired \citep{tong2026vem} \textbf{transition--beat IoU}$\uparrow$ matches cuts one-to-one to librosa beats within 0.5\,s, without chance correction (not verified against VeM's code).
+
+\paragraph{Model.} A latent diffusion model: the frozen Oobleck VAE of Stable Audio Open (64 channels, 21.53 frames/s) and a 12-layer DiT (width 768, 12 heads, cross-attention in every block) from \code{stable-audio-tools} (commit \code{3241adb}, MIT). The variants share every weight except the conditioning path (\S\ref{sec:methods}).
+
+% ==================================================================
+\section{Related Work}
+\paragraph{From symbolic scores to audio.} Early V2M systems generate symbolic music and wire timing in by hand: CMT \citep{di2021cmt} maps video timing, motion speed and saliency to beat and note density; Video2Music \citep{kang2024video2music} conditions an affective transformer on semantic, scene-offset, motion and emotion features; Diff-BGM \citep{li2024diffbgm} lets dynamic video features control rhythm in symbolic diffusion. They show that visual dynamics can drive rhythm, but rendered MIDI scores poorly on audio metrics (FAD 18.7 for Video2Music in \citealp{tian2025vidmuse}). V2Meow \citep{su2024v2meow} generates audio tokens from visual features with no explicit rhythm input. VidMuse \citep{tian2025vidmuse} extends MusicGen \citep{copet2023musicgen} with long- and short-term (2\,FPS) CLIP tokens and released V2M; at 2\,FPS a cut is located only to within half a second, which motivated our question.
+
+\paragraph{Latent diffusion and time-aligned conditioning.} Latent diffusion \citep{rombach2022ldm} with transformer denoisers \citep{peebles2023dit}, DDIM \citep{song2021ddim}, classifier-free guidance \citep{ho2022cfg} and the $v$-objective \citep{salimans2022progressive} denoises all latent frames jointly, so each frame can carry its own timing signal; Stable Audio Open \citep{evans2025sao} supplies a public 44.1\,kHz stereo VAE. LORIS \citep{yu2023loris} used latent diffusion for dance and sports soundtracks. Diff-V2M \citep{ji2026diffv2m}, closest to us, trains a DiT on the same VAE and feeds per-second scene transitions and visual beats into a predicted onset curve; it beats VidMuse's FAD (1.761 vs.\ 2.588) but reports no synchronization metric. Later systems differ in how timing enters: MuVi \citep{li2024muvi} learns it contrastively, VidMusician \citep{li2024vidmusician} injects local features through zero-initialized layers, DyViM \citep{liu2025dyvim} uses frame-wise optical flow, and BS-BGM \citep{sun2025bsbgm} uses shot boundaries. VeM \citep{tong2026vem} aligns transitions with beats at 16\,fps and scores them with a transition--beat IoU without chance correction. \citet{davis2018visual} align existing music to visual beats from motion, supporting cuts and motion as rhythm cues.
+
+\paragraph{Where we fit.} Our Nov 17 literature check (VeM, DyViM, VidMusician, LORIS, MuVi, BS-BGM) showed that cut and motion conditioning are not new, so we claim no first. None of these papers runs a controlled test on V2M-bench. We contribute (i) three variants sharing generator, data, initialization and budget, so a change in synchronization is attributable to the timing input; (ii) cut and motion tracks on the 46\,ms latent grid through a zero-initialized branch, much finer than Diff-V2M's 1\,s features and comparable to VeM's 16\,fps; and (iii) Sync Gain, a chance-corrected metric validated on ground truth before comparing models.
+
+% ==================================================================
+\section{Methods}
+\label{sec:methods}
+\paragraph{(a) Baseline: VidMuse checkpoint.} VidMuse predicts MusicGen audio tokens autoregressively from CLIP features. It was trained on 64 and then 32 H800 GPUs, so we replicated it at the checkpoint level instead of retraining. We ran the public checkpoint (\code{HKUSTAudio/VidMuse}, trained on a private dataset per its README; code pinned at \code{1e9296e}) on silent 30\,s clips cut at each benchmark crop start (\src{src/vid2vibe/baselines/vidmuse.py}{65--85}), with the repository's settings: top-$k$ 250, top-$p$ 0, temperature 1, guidance 3. Its 32\,kHz mono output is trimmed to the 29.954\,s window and resampled per metric.
+
+\paragraph{(b) Main method: shared diffusion backbone} (\code{src/vid2vibe/common/}). Training reads precomputed VAE latents $z_0\in\mathbb{R}^{64\times645}$. With $t\sim\mathcal{U}(0,1)$, $\alpha_t=\cos\frac{\pi t}{2}$, $\sigma_t=\sin\frac{\pi t}{2}$ and $z_t=\alpha_t z_0+\sigma_t\varepsilon$, the DiT minimizes
+\begin{equation}
+\mathcal{L}(\theta)=\mathbb{E}\,\big\lVert v_\theta(z_t,t,\tilde c)-(\alpha_t\varepsilon-\sigma_t z_0)\big\rVert^2,
+\label{eq:loss}
+\end{equation}
+where $\tilde c$ is replaced by null conditioning with probability 0.1. Sampling uses 250 deterministic DDIM steps with guidance $\hat v = v_\varnothing + 3\,(v_c - v_\varnothing)$. We compute guidance in our wrapper because the upstream path would leave D-Temporal's additive signal in $v_\varnothing$. All variants share \code{src/vid2vibe/training/train\_config.yaml}: AdamW (lr $10^{-4}$, betas 0.9/0.999, weight decay $10^{-3}$) with stable-audio-tools' InverseLR schedule (warm-up factor $1-0.99^{\,\text{step}+1}$), gradient clipping 1.0, an EMA of the weights (decay $\min(0.9999, 1-(1+n)^{-3/4})$), micro-batch 8 with 4 accumulation steps (32 crops per step), bf16 autocast and seed 42, which gives every variant identical shared initial weights. \code{best.pt} has the lowest EMA $v$-loss on the 199 validation crops (fixed $(t,\varepsilon)$ per crop), so the benchmark never selects anything. Modal runs used 1,000 steps, validation every 100 and checkpoints every 25 (\src{modal\_train.py}{52--61}).
+
+\paragraph{(c) The three variants} (\code{d\_global/}, \code{d\_seq/}, \code{d\_temporal/}). A shared $\mathrm{LN}(Wf)$ maps 512-d CLIP features to 768-d tokens. \textbf{D-Global}, the no-timing control, averages 32 frames into one token, $[B,1,768]$. \textbf{D-Seq} keeps 60 frames at 2\,FPS and adds sinusoidal position encodings, $[B,60,768]$; the upstream DiT puts rotary positions only on self-attention, so without them cross-attention would see an unordered set. \textbf{D-Temporal} adds the track $\mathbf{r}\in\mathbb{R}^{2\times645}$ to D-Seq through
+\begin{equation}
+g(\mathbf{r}) = W_o\,\mathrm{SiLU}\big(\mathrm{Conv1d}_{k=5}(\mathbf{r})\big)+b_o\in\mathbb{R}^{645\times768},
+\end{equation}
+with 128 hidden channels. $g(\mathbf{r})$ is added to the DiT's hidden states right after its input projection, so latent frame $k$ receives its own timing signal (kernel span $\pm93$\,ms). $W_o$ and $b_o$ start at zero, so an untrained D-Temporal returns exactly D-Seq's velocity (tested bit for bit), while gradients still reach $W_o$ through its non-zero input. The branch adds 100,480 parameters (0.07\%) and is multiplied by the guidance keep-mask, so dropped examples get no timing. The point is resolution: 2\,FPS tokens see time in 500\,ms steps; the track uses the 46\,ms latent grid.
+
+% ==================================================================
+\section{Experiments}
+\label{sec:exp}
+\paragraph{Design.} \textbf{E1} (metric check, no model) compares real benchmark pairs with two controls, the same cuts shifted once at random and another video's music; it gates every timing claim. \textbf{E2} replicates the VidMuse checkpoint against published values. \textbf{E3} (RQ1: do existing models synchronize beyond chance?) audits VidMuse's Sync Gain. \textbf{E4} (RQ2) is the ablation: we hypothesized $\SG(\text{D-Temporal}) > \SG(\text{D-Seq}) > \SG(\text{D-Global})$, with D-Temporal's FAD at most 10\% above D-Seq's and its ImageBind at most 0.01 below. \textbf{E5} (RQ3) compares D-Temporal with VidMuse. Comparisons are paired over the same windows with 95\% bootstrap intervals (10,000 resamples; 1,000 for the set-level FAD), and an improvement counts only if its interval excludes zero. With one seed, intervals reflect variation across videos, not training runs.
+
+\paragraph{Hardware and timing.} Every Modal GPU job used one NVIDIA L40S (48\,GB); timing metrics used 4-core CPU containers. A training step took 0.33--0.35\,s (excluding validation and checkpointing); an epoch is $579/32\approx18.1$ steps, so 1,000 steps are about 55 epochs and 5.5--5.8 minutes of step time per variant. Wall-clock time per run was not logged \todo{add from Modal logs}. No run converged: the best EMA validation loss came at the last step for all three (D-Global 0.791817, D-Seq 0.791772, D-Temporal 0.791758). Sampling took 4.1--4.7\,s per window (250 steps); D-Seq's 300 benchmark windows took about 25--30 minutes, inferred from progress saves. Modal scoring times were not recorded \todo{add if logged}. Local work ran on an Apple M3 Pro CPU (12 cores, 18\,GB; TransNet V2 fails on Apple's MPS backend): benchmark cuts 59 minutes (4 processes), ImageBind 43 minutes, E1 46\,s, 292 tests 224\,s.
+
+\paragraph{Pilot and subset runs.} We scaled up in go/no-go stages: (1) CPU smoke runs that trained, resumed and sampled every full-size variant on synthetic latents before we had a GPU; (2) E1 on CPU; (3) on Modal, a GPU smoke test (16 crops, 2 sampling steps; \code{modal\_smoke.py}), a two-videos-per-split data pilot (\code{--pilot}), a D-Global preview on 3 validation clips, and quality scoring and VidMuse on 3 windows each. Pilot outputs stay on our Modal volume \todo{add any pilot numbers worth keeping}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_sync.pdf}
+  \caption{Sync Gain on V2M-bench (271 windows with $\ge$5 cuts). (a) E1 per-window scores (bars: interquartile range; diamonds: means): real pairs $+0.057$, controls about 0. (b) Mean Sync Gain of each system; dashed line: the real-music mean from (a), which only D-Temporal reaches. Data: \code{e1\_windows.csv}, \code{MODAL\_EXPERIMENT\_RESULTS.md}.}
+  \label{fig:sync}
+\end{figure}
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{2.6pt}
+  % Source: midway_docs/results/MODAL_EXPERIMENT_RESULTS.md (held-out results); E1 row: e1_summary.csv.
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    System & FAD$\downarrow$ & ImageBind$\uparrow$ & Sync Gain$\uparrow$ & TB-IoU$\uparrow$ \\
+    \midrule
+    Real music & 0$^\ast$ & 0.2425 & 0.0572$^\dagger$ & -- \\
+    VidMuse (ckpt) & \textbf{3.0341} & 0.2081 & $-$0.0113 & 0.2389 \\
+    D-Global & 3.2948 & 0.2138 & $-$0.0052 & \textbf{0.2429} \\
+    D-Seq & 3.2540 & 0.2168 & $-$0.0030 & 0.2406 \\
+    D-Temporal & 3.2053 & \textbf{0.2226} & \textbf{0.0576} & 0.2420 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Held-out results on 300 windows (Sync Gain: 271). Bold: best generated system. $^\ast$Reference vs.\ itself. $^\dagger$From E1 (CPU-extracted cuts); the Modal runs re-extracted cuts on GPU and reported no real-music Sync Gain.}
+  \label{tab:results}
+\end{table}
+
+\paragraph{Results: E1.} 271 of the 300 windows have at least 5 cuts (median 14). Real pairs hit an onset for 55.0\% of cuts against a shifted null of 49.2\%, so $\SG=+0.057$ (positive in 65\% of windows), against $0.000$ for a random shift and $0.008$ for another video's music. Both paired gaps exclude zero: $+0.057$ $[0.033, 0.081]$ and $+0.050$ $[0.025, 0.074]$ (Figure~\ref{fig:sync}a). The signal is real but modest, since editors cut to music only some of the time. Hit rate peaks with cuts moved 0.08\,s later; we kept $\tau$ fixed rather than tune it on the test set.
+
+\paragraph{Results: E3--E5.} See Table~\ref{tab:results}, Figures~\ref{fig:sync}b and~\ref{fig:paired}, and Appendix~\ref{app:paired}. \textbf{RQ1:} VidMuse (mean SG $-0.011$), D-Global and D-Seq are all near zero: no system without explicit timing places onsets at cuts more often than chance. \textbf{RQ2:} D-Temporal beats D-Seq on Sync Gain by $+0.061$ $[0.049, 0.072]$, but D-Seq does not beat D-Global ($+0.002$ $[-0.007, 0.011]$), so the ordering hypothesis holds only at the top. Quality was preserved: ImageBind rose ($+0.0057$ $[0.0023, 0.0090]$, clearing the $-0.01$ margin) and the FAD difference is $-0.049$ $[-0.131, 0.030]$. The predeclared FAD test, $\text{FAD}(\text{D-Temporal}) - 1.1\cdot\text{FAD}(\text{D-Seq})$, has point estimate $3.2053-1.1\times3.2540=-0.374$; its interval was not saved \todo{add the interval from \code{non\_degradation\_d\_temporal\_vs\_d\_seq.json} on the Modal volume}. \textbf{RQ3:} Against VidMuse, D-Temporal has higher Sync Gain ($+0.069$ $[0.048, 0.090]$) and ImageBind ($+0.0145$ $[0.0031, 0.0256]$); FAD is inconclusive ($+0.171$ $[-0.235, 0.538]$), with VidMuse lowest.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_paired.pdf}
+  \caption{Paired differences (first system minus second) on the same windows, with 95\% bootstrap intervals; filled blue: excludes zero, open gray: includes zero. The timing track (top) raises Sync Gain and ImageBind with no detectable FAD or transition--beat change; ordered CLIP tokens alone (middle) do not change timing; against VidMuse (bottom), D-Temporal wins on Sync Gain and ImageBind, FAD inconclusive. Data: \code{MODAL\_EXPERIMENT\_RESULTS.md}.}
+  \label{fig:paired}
+\end{figure*}
+
+\paragraph{Analysis.}
+\label{sec:analysis}
+D-Temporal starts as an exact copy of D-Seq (zero-initialized branch, same seed), so its Sync Gain advantage comes from what the branch learned in 1,000 steps. Reaching the real-music level suggests the model places transients on cut pulses. We cannot yet tell whether that is musical or simply onsets added at cuts: per-model onset density was not exported and we ran no structured listening test \todo{report listening checks or onset density per model if done}. Transition--beat IoU barely moves (0.239--0.243): with a 0.5\,s tolerance, beats instead of onsets and no chance correction, onsets can align to cuts without moving librosa's beat grid. D-Seq matching D-Global suggests that 60 ordered tokens add little over one pooled token at this training length, and the near-identical validation losses show that the $v$-loss does not measure timing. We do not interpret the small, unpredicted ImageBind gain with one seed. Main limitations: one seed, 579 clips (the plan was 2,800), unconverged training and no human evaluation.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{2pt}
+  % Published values: VidMuse Tab. 1 and Diff-V2M Tab. 4 (checked in midway_docs/PROPOSAL_DELTA.md);
+  % ours: MODAL_EXPERIMENT_RESULTS.md; real-music ImageBind: imagebind_reference.csv / MODAL results.
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    VidMuse result & Protocol & FAD$\downarrow$ & ImageBind$\uparrow$ \\
+    \midrule
+    \citet{tian2025vidmuse}, Tab.~1 & full length & 2.459 & 0.202 \\
+    \citet{ji2026diffv2m}, Tab.~4 & their re-run & 2.5875 & 0.1963 \\
+    Ours, checkpoint & 29.954\,s windows & 3.0341 & 0.2081 \\
+    Ours, checkpoint & full length & \multicolumn{2}{c}{not run} \\
+    \midrule
+    Real music: papers & & -- & 0.241/0.2379 \\
+    Real music: ours & 29.954\,s windows & -- & 0.2425 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Replication of VidMuse on V2M-bench (E2): published values beside our run of the official checkpoint.}
+  \label{tab:replication}
+\end{table}
+
+\paragraph{Replication (E2).} ImageBind replicates (Table~\ref{tab:replication}: 0.208 vs.\ 0.202 and 0.196), and our real-music ImageBind (0.2425) is near the papers' 0.241 and 0.2379, so our ImageBind setup matches theirs. FAD does not: 3.034 vs.\ 2.459, 23\% higher. Likely causes, not yet isolated: (i) we score the first 29.954\,s of each video, not the full 30--380\,s; (ii) 300 reference windows make FAD's covariance estimate noisy and biased upward; (iii) our VGGish settings and resampling of the 32\,kHz mono output may differ from the papers'. Without the full-length protocol, our number is a comparison point, not a reproduction of their Table~1.
+
+% ==================================================================
+\section{Code Overview}
+\label{sec:code}
+Lines (``l.'') at commit \code{c4dea98}; paths are under \code{src/vid2vibe/} except \code{modal\_*} (repository root). Appendix~\ref{app:code} has a fuller map and notes the vendored code.
+{\raggedright
+\begin{itemize}[leftmargin=*]
+\item \textbf{Data:} split and benchmark exclusion \src{data/splits.py}{95--181}; CLIP, TransNet V2, RAFT, Demucs, loudness and VAE encoding \src{data/extract.py}{53--253}; cut/motion track \src{data/tracks.py}{36--103}.
+\item \textbf{Model:} $v$-objective, DDIM wrapper and DiT wrapper with the input hook \src{common/diffusion\_interface.py}{50--239} (hook l.\,200--208); guidance with a timing-free null branch \src{common/base\_model.py}{97--107}; conditioners \src{d\_global/conditioner.py}{28--53} and \src{d\_seq/conditioner.py}{39--48}; temporal branch \src{d\_temporal/temporal\_branch.py}{37--70} (zero init l.\,50--53).
+\item \textbf{Training:} loss \src{training/trainer.py}{209--221}, validation and best-checkpoint rule l.\,226--280, step and loop l.\,282--329; InverseLR, EMA and resumable sampler \src{training/components.py}{21--99};\ Modal \src{modal\_train.py}{28--86}.
+\item \textbf{Evaluation:} Sync Gain (Eq.~\ref{eq:sg}) \src{evaluation/sync\_gain.py}{62--100}; FAD, ImageBind, bootstrap \src{evaluation/metrics.py}{25--181}; scoring \src{evaluation/evaluate.py}{57--192}; VidMuse \src{baselines/vidmuse.py}{65--128}, \src{modal\_vidmuse.py}{78--118}.
+\end{itemize}
+\par}
+
+% ==================================================================
+\section{Timeline, Human Work \& AI Use}
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\columnwidth}{@{}Xr@{}}
+    \toprule
+    Activity (human hours, team estimates) & Hours \\
+    \midrule
+    Ideation: papers, task and dataset choice, proposal & $\approx$5--6 \\
+    Building and refining code (pipeline, models, evaluation, Modal apps) & $\approx$12 \\
+    Poster and presentation & $\approx$3 \\
+    Writing this report & \todo{hours} \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Machine time (not human work)}} \\
+    Modal, all jobs on one L40S each (team estimate) & $\approx$12--15 \\
+    Local CPU: TransNet V2, ImageBind, E1, tests (measured) & $\approx$1.8 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Time spent. \todo{say whether human hours are team totals or per person}}
+  \label{tab:hours}
+\end{table}
+
+\paragraph{Time.} Table~\ref{tab:hours} summarizes the hours. Milestones, from the git history: proposal (Nov 5), implementation specifications (Nov 10--12), code stack and E1 (Nov 17), midway (Nov 17--20), Modal training and evaluation (Dec 1--4), poster \todo{date of the poster session} and this report (Dec 10).
+
+\paragraph{Who did what.} We split the work roughly evenly by area, as planned in the proposal and midway: Rohan led modeling and training, Taha the data pipeline and video features, and Ethan the VidMuse baseline and evaluation; Rohan and Taha owned the temporal branch, Ethan and Taha Sync Gain. Each of us reviewed the code against lecture code and notes \todo{confirm who ran each Modal job and who made each poster panel}. Primarily human work: every research decision (the question, the ablation design and margins, proceeding after E1, the move to Modal, the reduced budget) and the interpretation of results.
+
+\paragraph{AI use.} As disclosed in our earlier milestones, we used AI tools heavily. \emph{Claude Code} (Anthropic; Claude Opus 5.5) drafted the proposal from our form answers and the implementation specifications; wrote most of \code{src/}, including \code{temporal\_branch.py} and \code{sync\_gain.py}, which the proposal had reserved for us (their docstrings still say so: \src{sync\_gain.py}{18--19}, \src{temporal\_branch.py}{21--23}); ran E1 and the ImageBind reference rows on CPU; and drafted the midway summary. \emph{Codex} added the VeM-inspired metric; \emph{Cursor Agent} made three commits (reference-paper library, midway introduction, a template fix). \todo{state who wrote \code{modal\_*.py} and \code{MODAL\_EXPERIMENT\_RESULTS.md}, and copy the poster's AI-use statement (the poster is not in the repository)}. \emph{This report was drafted by Claude Code from our proposal, midway, code, results files and git history; we reviewed and edited it} \todo{confirm the review before submitting}. We checked AI-written work four ways: 292 CPU tests (including synthetic Sync Gain cases and the bit-exact zero-initialization test; \code{src/tests/}); an E1 cross-check in which the CLI and a separate script agreed exactly; independent code review by each member; and replication against published values (ImageBind matched, FAD did not).
+
+% ==================================================================
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabularx}{\columnwidth}{@{}Xrr@{}}
+    \toprule
+    Item (L40S at \$1.99/h; estimates) & GPU-h & \$ \\
+    \midrule
+    Prepare 2,800 training videos (reserve) & 75 & 150 \\
+    3 variants $\times$ 3 seeds $\times$ 50k steps & 54 & 107 \\
+    Cut-only, motion-only D-Temporal $\times$ 3 seeds & 36 & 72 \\
+    E6: D-Temporal on 1,000 / 2,000 videos $\times$ 2 seeds & 24 & 48 \\
+    Generation, 19 checkpoints $\times$ 300 windows & 10 & 20 \\
+    Scoring; VidMuse full length; Diff-V2M (reserve) & 50 & 100 \\
+    \midrule
+    Subtotal & 249 & 497 \\
+    Larger DiT or longer runs (decided later) & 253 & 503 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Draft allocation of \$1,000. Training rows use our measured 0.33--0.35\,s/step and generation uses D-Seq's 25--30 minutes per 300 windows; reserves are guesses \todo{check the reserves against our Modal prep logs}.}
+  \label{tab:budget}
+\end{table}
+
+\section{Research Log}
+\paragraph{From proposal to midway.} We proposed (Nov 5) to replicate VidMuse, train three variants on about 3,000 V2M-20K videos and score timing with Sync Gain, at an estimated 130 GPU-hours. By Nov 17 the code passed its CPU tests, but training was blocked: no GPU, a gated Stable Audio Open VAE (HTTP 403 until we accepted its license), and TransNet V2 failing on MPS. That week's literature check (VeM, DyViM, VidMusician, LORIS, MuVi, BS-BGM) narrowed our claim to a controlled ablation with a validated metric. We froze E1's protocol before touching the benchmark; its signal was modest but excluded zero, so we proceeded. Because Diff-V2M has no license, we replaced the planned fork with a thin wrapper over \code{stable-audio-tools}.
+
+\paragraph{From the cluster to Modal.} After the midway we tried the course's NCSA DeltaAI allocation (GH200 nodes), but queue waits were too long for our timeline \todo{dates, typical wait, and whether any job ran}, so we moved to Modal and paid with \$30 of free credits. That budget set the scope: 1,000 steps per variant (the config's 40,000 was a placeholder) on the 579 training videos we had, keeping the controlled design rather than spending everything on D-Temporal.
+
+\paragraph{Problems on Modal (Dec 1--4).} We fixed four engineering problems before computing results, including one too-short validation video (Appendix~\ref{app:modal}).
+
+\paragraph{Deviations from the proposal.} We dropped Caption2Music, the Diff-V2M checkpoint audit, FD/KL, Density/Coverage and BCS/BHS, the rhythm auxiliary loss and the E6 scaling study. We ran VidMuse only on matched windows. We trained on 579 videos instead of about 2,800, for 1,000 steps with one seed. Finally, the AI tool, not we, wrote \code{sync\_gain.py} and \code{temporal\_branch.py}.
+
+% ==================================================================
+\section{Conclusion}
+Our Sync Gain metric separates real V2M-bench soundtracks from shifted and mismatched controls, and neither VidMuse nor our semantic-only variants place onsets at cuts beyond chance. Adding a frame-aligned cut and motion track to an otherwise identical latent diffusion model raised Sync Gain to the real-music level with no detectable FAD cost, after only 1,000 steps on 579 clips. Our VidMuse replication matched ImageBind but not FAD. Next, in priority order: more seeds, longer training and more data; separate cut and motion ablations; onset density and a listening test to rule out onsets simply added at cuts; and VidMuse's full-length protocol to explain the FAD gap.
+
+% ==================================================================
+\section{Thought Experiment on Compute}
+\label{sec:compute}
+\paragraph{Actual use.} We used no DeltaAI time. Every Modal GPU function requests one \code{gpu="L40S"} (e.g.\ \src{modal\_train.py}{28}); timing scores used CPU containers. We spent \$30 of free credits (Modal's Starter plan includes \$30 per month), a \$30 cost equivalent, over an estimated 12--15\,h. Cross-check: $\$30/15\,\text{h}=\$2.00$/h and $\$30/12\,\text{h}=\$2.50$/h, while Modal lists the L40S at \$0.000553/s $=$ \$1.99/h (\href{https://modal.com/pricing}{modal.com/pricing}, accessed Dec 10, 2026). So 12\,h cost \$23.89, 15\,h \$29.86, and \$30 buys at most 15.1 L40S-hours: the estimate fits the credits near its upper end, or with the remaining \$6 spent on CPU and memory. Little of it was training (three 1,000-step runs are 16.5--17.5 minutes of step time); the rest was data preparation (Demucs, CLIP, TransNet V2, RAFT, VAE encoding), VidMuse inference, generating 900 windows, scoring and pilots \todo{per-job GPU-hours from Modal's usage page}. Local M3 Pro work took about 1.8\,h of measured CPU time.
+
+\paragraph{With \$1,000 (draft for the team to decide).} \$1,000 buys about 500 L40S-hours at \$1.99/h. Our results show four bottlenecks: unconverged training, one seed, 579 clips, and no way to attribute D-Temporal's gain to cuts or to motion. Training is cheap at our size: 50,000 steps $\times$ 0.34\,s $\approx$ 4.7\,h, budgeted as 6\,h per run for validation and checkpoint overhead. Table~\ref{tab:budget} spends half the budget on these gaps and holds the rest for a larger DiT (Diff-V2M's released configuration uses 24 layers, width 1536) or longer runs, chosen once 50,000-step results show whether D-Seq separates from D-Global \todo{team: accept, change or replace this plan}.
+
+
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+% ==================================================================
+\appendix
+\onecolumn
+\section{Paired comparisons}
+\label{app:paired}
+\begin{table}[h]
+  \centering\small
+  % Source: midway_docs/results/MODAL_EXPERIMENT_RESULTS.md, "Paired comparisons".
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Comparison & Metric & Difference & 95\% interval \\
+    \midrule
+    D-Temporal $-$ VidMuse & Sync Gain & $+0.06890$ & $[0.04784, 0.08972]$ \\
+    D-Temporal $-$ VidMuse & Transition--beat IoU & $+0.00306$ & $[-0.00416, 0.01021]$ \\
+    D-Temporal $-$ VidMuse & ImageBind & $+0.01450$ & $[0.00309, 0.02562]$ \\
+    D-Temporal $-$ VidMuse & FAD & $+0.17124$ & $[-0.23452, 0.53840]$ \\
+    D-Temporal $-$ D-Seq & Sync Gain & $+0.06061$ & $[0.04878, 0.07219]$ \\
+    D-Temporal $-$ D-Seq & Transition--beat IoU & $+0.00143$ & $[-0.00364, 0.00666]$ \\
+    D-Temporal $-$ D-Seq & ImageBind & $+0.00571$ & $[0.00233, 0.00903]$ \\
+    D-Temporal $-$ D-Seq & FAD & $-0.04864$ & $[-0.13097, 0.03047]$ \\
+    D-Seq $-$ D-Global & Sync Gain & $+0.00218$ & $[-0.00664, 0.01127]$ \\
+    D-Seq $-$ D-Global & Transition--beat IoU & $-0.00233$ & $[-0.00594, 0.00119]$ \\
+    D-Seq $-$ D-Global & ImageBind & $+0.00300$ & $[0.00025, 0.00583]$ \\
+    D-Seq $-$ D-Global & FAD & $-0.04085$ & $[-0.10792, 0.02495]$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{All paired differences (first system minus second) on the same windows: 271 for Sync Gain, 300 otherwise. Bootstrap: 10,000 resamples, or 1,000 for FAD; for FAD a negative difference favors the first system. Intervals reflect variation across videos for these checkpoints, not across training seeds.}
+\end{table}
+
+\section{Engineering issues on Modal}
+\label{app:modal}
+(1) One validation video's stream was shorter than the 30\,s crop. Our manifests refuse silent edits, so we wrote a separate validated manifest with an exclusion record, before any training run existed (\src{modal\_prepare.py}{68--127}). (2) ImageBind needs \code{decord}, which our Linux lock lacked; we added it to the scoring image (\src{modal\_quality.py}{20}). (3) VidMuse needed its own image (torch 2.1, CUDA 11.8, \code{xformers}, older \code{transformers} and \code{gradio}, and a \code{wandb} pin fix; \src{modal\_vidmuse.py}{24--34}). Its temporary WAVs failed to rename across filesystems, which we fixed by setting \code{TMPDIR} on the volume (l.\,93--97). An interrupted \code{ffmpeg} left a partial clip, which we now delete before inference (l.\,68--72). VidMuse's log warned that some frames might be rescaled twice; we have not checked whether this affected its scores. (4) Long jobs commit the volume every 2 minutes and can resume, because we cap each training call at one hour (\src{modal\_train.py}{28}, 64--86).
+
+\section{Code map}
+\label{app:code}
+VidMuse is vendored unchanged in \code{VidMuse/} and \code{stable-audio-tools} is a pinned pip dependency (commit \code{3241adb}); all other code listed is ours.
+
+\begin{table}[h]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    File (commit \code{c4dea98}), lines & What it does \\
+    \midrule
+    \src{src/vid2vibe/common/contracts.py}{82--95} & Audio/latent geometry: 44.1\,kHz stereo, 2048$\times$ downsampling, 645 frames, 1,320,960 samples; conditioning sizes. \\
+    \src{src/vid2vibe/data/splits.py}{95--181} & Split builder: benchmark and non-V2M-20K exclusion, usability checks, 200-video validation, seeded 2,800 cap. \\
+    \src{src/vid2vibe/data/extract.py}{53--253} & CLIP (53--101), TransNet V2 (109--136), RAFT motion (144--194), Demucs (206--218), loudness and target crop (221--246), VAE encoding (250--253). \\
+    \src{src/vid2vibe/data/tracks.py}{36--103} & Cut pulses, log speed, per-video z-score, interpolation to latent-frame centers, track assembly and validation. \\
+    \src{src/vid2vibe/common/diffusion\_interface.py}{50--239} & $v$-objective, guidance, DDIM wrapper, shared DiT with the additive input hook and the guard against ignored cross-attention masks (223--229). \\
+    \src{src/vid2vibe/common/base\_model.py}{23--127} & Variant-independent model: conditioning, guidance dropout keep-mask, batched guided velocity, sampling. \\
+    \src{src/vid2vibe/d\_temporal/temporal\_branch.py}{37--70} & Conv1d($k{=}5$) + SiLU + zero-initialized Linear; output masked by the guidance keep-mask. \\
+    \src{src/vid2vibe/training/trainer.py}{67--329} & Trainer: split-integrity check (99), identical seeded init (108--110), resume guards (149--167), loss, validation, best-checkpoint rule, loop. \\
+    \src{src/vid2vibe/training/components.py}{15--99} & AdamW, InverseLR closed form, EMA with power warm-up, resumable seeded sampler (epoch $e$ = randperm with seed $+\,e$). \\
+    \src{src/vid2vibe/inference/generate.py}{41--114} & Load EMA weights, per-crop seeded noise (50--52), DDIM sampling, VAE decode, \code{generation.jsonl} with timing. \\
+    \src{src/vid2vibe/evaluation/sync\_gain.py}{29--100} & Frozen constants ($\tau$, shifts, seed, minimum cuts), vectorized hit rate, Sync Gain. \\
+    \src{src/vid2vibe/evaluation/transition\_beat.py}{19--66} & librosa beats; one-to-one matching IoU within 0.5\,s. \\
+    \src{src/vid2vibe/evaluation/non\_degradation.py}{13--46} & Predeclared margin test: FAD(D-Temporal) $-$ 1.1$\cdot$FAD(D-Seq) and ImageBind lower bound $\ge -0.01$. \\
+    \src{modal\_prepare.py}{32--200} & Modal data prep: manifests, validated-manifest exclusion, pilot stages, temporal stages. \\
+    \src{modal\_generate.py}{25--61}, \src{modal\_quality.py}{25--85}, \src{modal\_score.py}{24--54} & Modal generation, quality scoring (L40S), timing scoring (CPU) and paired comparisons. \\
+    \src{src/tests/conditioning/test\_d\_temporal.py}{104--118} & Zero-initialized D-Temporal matches D-Seq exactly; 156--174 check frame alignment and shift equivariance. \\
+    \src{src/tests/evaluation/test\_sync\_gain.py}{17--52} & Synthetic checks: perfect alignment scores high, independent and dense onsets score near zero, a known offset is detectable. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

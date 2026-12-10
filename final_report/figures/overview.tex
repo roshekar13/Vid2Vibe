@@ -1,0 +1,58 @@
+% Vid2Vibe overview (Figure 1). Vector TikZ; \input from midway.tex.
+% Accent (blue) marks project-owned new components; gray marks borrowed/frozen parts.
+\begin{tikzpicture}[
+  font=\scriptsize, >=Stealth, node distance=2mm,
+  box/.style={draw=black!55, rounded corners=1.5pt, fill=black!4, align=center, inner sep=2.2pt, minimum height=6.2mm},
+  new/.style={box, draw=vvaccent, fill=vvaccent!9, line width=0.6pt},
+  frozen/.style={box, fill=black!12, dashed},
+  code/.style={font=\tiny\ttfamily, text=black!60},
+  lab/.style={font=\tiny, text=black!70, align=center},
+  arr/.style={->, draw=black!60, line width=0.5pt},
+  arrn/.style={->, draw=vvaccent, line width=0.7pt},
+]
+% ---------------- column 1: input
+\node[box, minimum width=15mm] (vid) {Silent video\\$V$, 30\,s crop};
+% ---------------- column 2: frozen feature extractors
+\node[frozen, right=7mm of vid, yshift=8.5mm, minimum width=19mm] (clip) {CLIP ViT-B/32};
+\node[frozen, below=1.6mm of clip, minimum width=19mm] (tnet) {TransNet V2};
+\node[frozen, below=1.6mm of tnet, minimum width=19mm] (raft) {RAFT-small};
+\node[code, above=0.2mm of clip] {data/extract.py};
+\draw[arr] (vid.east) -- ++(2.5mm,0) |- (clip.west);
+\draw[arr] (vid.east) -- ++(2.5mm,0) |- (tnet.west);
+\draw[arr] (vid.east) -- ++(2.5mm,0) |- (raft.west);
+% ---------------- column 3: three conditioning paths
+\node[box, right=6mm of clip, yshift=6.5mm, minimum width=30mm] (dg) {\textbf{D-Global}: mean of 32 frames\\$\to$ 1 token $[B,1,768]$};
+\node[box, below=1.3mm of dg, minimum width=30mm] (ds) {\textbf{D-Seq}: 60 tokens @ 2\,FPS\\+ sinusoidal PE $[B,60,768]$};
+\node[new, below=1.3mm of ds, minimum width=30mm] (track) {\textbf{D-Temporal} track $[B,2,645]$\\cut pulses ($\sigma{=}50$\,ms), log motion};
+\node[new, below=1.3mm of track, minimum width=30mm] (branch) {Conv1d($k{=}5$)+SiLU $\to$ zero-init\\Linear $[B,645,768]$, added to DiT input};
+\node[code, above=0.2mm of dg] {d\_global/ \ d\_seq/ \ d\_temporal/};
+\draw[arr] (clip.east) -- ++(2mm,0) |- (dg.west);
+\draw[arr] (clip.east) -- ++(2mm,0) |- (ds.west);
+\draw[arrn] (tnet.east) -- ++(3.2mm,0) |- ([yshift=1mm]track.west);
+\draw[arrn] (raft.east) -- ++(3.2mm,0) |- ([yshift=-1mm]track.west);
+\draw[arrn] (track) -- (branch);
+% ---------------- column 4: DiT
+\node[box, right=7mm of ds, yshift=-3mm, minimum width=24mm, minimum height=19mm] (dit) {\textbf{DiT} $v_\theta(z_t,t,c)$\\12 layers, 768 d, 12 heads\\cross-attn on tokens\\v-objective, CFG $p{=}0.1$\\[1pt]$z_t\in\mathbb{R}^{64\times645}$};
+\node[code, above=0.2mm of dit] {common/diffusion\_interface.py};
+\draw[arr] (dg.east) -- ++(2.5mm,0) |- ([yshift=5mm]dit.west);
+\draw[arr] (ds.east) -- ([yshift=0mm]dit.west -| ds.east) -- ([yshift=0mm]dit.west);
+\draw[arrn] (branch.east) -- ++(2.5mm,0) |- ([yshift=-6mm]dit.west);
+% ---------------- column 5: sampling and decoding
+\node[box, right=5mm of dit, yshift=4.5mm, minimum width=19mm] (ddim) {DDIM, 250 steps\\guidance $w{=}3$};
+\node[frozen, below=2.2mm of ddim, minimum width=19mm] (vae) {Stable Audio Open\\VAE decoder};
+\node[box, below=2.2mm of vae, minimum width=19mm] (wav) {waveform $\hat{x}$\\44.1\,kHz, 29.954\,s};
+\draw[arr] ([yshift=4.5mm]dit.east) -- (ddim.west);
+\draw[arr] (ddim) -- node[right, lab] {$\hat z_0$} (vae);
+\draw[arr] (vae) -- (wav);
+\node[box, below=2.2mm of wav, minimum width=19mm, fill=white, dashed] (vm) {VidMuse ckpt\\(AR baseline)};
+% ---------------- column 6: evaluation (one pipeline for every system)
+\node[box, right=6mm of vae, minimum width=21mm] (fad) {FAD (VGGish) $\downarrow$\\ImageBind $\uparrow$};
+\node[new, below=2.2mm of fad, minimum width=21mm] (sg) {Sync Gain $\uparrow$\\cuts vs.\ onsets};
+\node[code, above=0.2mm of fad] {evaluation/};
+\coordinate (bus) at ($(fad.west)+(-3mm,0)$);
+\draw[draw=black!60, line width=0.5pt] (wav.east) -- (wav.east -| bus);
+\draw[draw=black!60, line width=0.5pt, dashed] (vm.east) -- (vm.east -| bus);
+\draw[draw=black!60, line width=0.5pt] (vm.east -| bus) -- (fad.west -| bus);
+\draw[arr] (fad.west -| bus) -- (fad.west);
+\draw[arr] (sg.west -| bus) -- (sg.west);
+\end{tikzpicture}

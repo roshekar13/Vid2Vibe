@@ -1,0 +1,11 @@
+# LaTeX build files (the compiled main.pdf stays tracked)
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# regenerated from the filecontents block in main.tex on every build
+10x23project.sty
